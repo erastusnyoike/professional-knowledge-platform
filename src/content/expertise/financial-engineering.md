@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Financial Engineering"
 slug: "financial-engineering"
 summary: "Applied quantitative methods for financial modelling, analytics, risk, and financial systems."
@@ -14,9 +14,7 @@ technologies:
   - "R"
   - "Excel"
   - "SQL"
-projects:
-  - "mt5-ai-backtester"
-  - "lumoedge"
+projects: []
 featured: true
 ---
 

@@ -9,10 +9,17 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "validate:content": "node scripts/validate-content.mjs",
+    "validate:relationships": "node scripts/validate-relationships.mjs",
+    "validate:site": "node scripts/validate-site.mjs",
+    "validate": "npm run validate:content && npm run validate:relationships && npm run validate:site"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
   }
 }
