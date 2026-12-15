@@ -2,6 +2,11 @@
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import KnowledgeRelationships from "../../components/KnowledgeRelationships.astro";
+import {
+  breadcrumbList,
+  definedTerm,
+  jsonLd,
+} from "../../lib/structured-data";
 
 export async function getStaticPaths() {
   const expertise = await getCollection("expertise");
@@ -96,8 +101,25 @@ const relatedKnowledge = articlesCollection
     href: "/knowledge/" + entry.id + "/",
     description: entry.data.description,
   }));
+
+const expertisePath = "/expertise/" + expertise.data.slug + "/";
+
+const expertiseStructuredData = definedTerm(
+  expertise.data.title,
+  expertise.data.summary,
+  expertisePath,
+  "expertise",
+);
+
+const expertiseBreadcrumbs = breadcrumbList([
+  { name: "Home", path: "/" },
+  { name: "Expertise", path: "/expertise/" },
+  { name: expertise.data.title, path: expertisePath },
+]);
 ---
 
+<script type="application/ld+json" set:html={jsonLd(expertiseStructuredData)} />
+<script type="application/ld+json" set:html={jsonLd(expertiseBreadcrumbs)} />
 <SiteLayout
   title={expertise.data.title}
   description={expertise.data.summary}

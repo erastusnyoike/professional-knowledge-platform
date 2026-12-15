@@ -1,0 +1,159 @@
+const SITE_ORIGIN =
+  "https://professional-knowledge-platform.actuarynyoike.workers.dev";
+
+export type StructuredData = Record<string, unknown>;
+
+export function absoluteUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+
+  return `${SITE_ORIGIN}${normalizedPath}`;
+}
+
+export function entityId(
+  path: string,
+  fragment: string,
+): string {
+  return `${absoluteUrl(path)}#${fragment}`;
+}
+
+export function breadcrumbList(
+  items: Array<{
+    name: string;
+    path: string;
+  }>,
+): StructuredData {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: absoluteUrl(item.path),
+    })),
+  };
+}
+
+export function webPage(
+  name: string,
+  description: string,
+  path: string,
+  mainEntity?: string,
+): StructuredData {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": entityId(path, "webpage"),
+    name,
+    description,
+    url: absoluteUrl(path),
+    ...(mainEntity
+      ? {
+          mainEntity: {
+            "@id": mainEntity,
+          },
+        }
+      : {}),
+  };
+}
+
+export function definedTerm(
+  name: string,
+  description: string,
+  path: string,
+  fragment: string,
+): StructuredData {
+  const id = entityId(path, fragment);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "DefinedTerm",
+    "@id": id,
+    name,
+    description,
+    url: absoluteUrl(path),
+  };
+}
+
+export function creativeWork(
+  name: string,
+  description: string,
+  path: string,
+  fragment: string,
+): StructuredData {
+  const id = entityId(path, fragment);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "@id": id,
+    name,
+    description,
+    url: absoluteUrl(path),
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": entityId(path, "webpage"),
+    },
+  };
+}
+
+export function article(
+  headline: string,
+  description: string,
+  path: string,
+  datePublished: string,
+  authorName: string,
+  category: string,
+  keywords: string[],
+  dateModified?: string,
+): StructuredData {
+  const id = entityId(path, "article");
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": id,
+    headline,
+    description,
+    datePublished,
+    ...(dateModified ? { dateModified } : {}),
+    author: {
+      "@type": "Organization",
+      name: authorName,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Professional Knowledge Platform",
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": entityId(path, "webpage"),
+    },
+    url: absoluteUrl(path),
+    articleSection: category,
+    keywords,
+  };
+}
+
+export function collectionPage(
+  name: string,
+  description: string,
+  path: string,
+): StructuredData {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": entityId(path, "collection"),
+    name,
+    description,
+    url: absoluteUrl(path),
+  };
+}
+
+export function jsonLd(value: StructuredData): string {
+  return JSON.stringify(value);
+}

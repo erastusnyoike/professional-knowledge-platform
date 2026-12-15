@@ -2,6 +2,11 @@
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import KnowledgeRelationships from "../../components/KnowledgeRelationships.astro";
+import {
+  breadcrumbList,
+  definedTerm,
+  jsonLd,
+} from "../../lib/structured-data";
 
 export async function getStaticPaths() {
   const technologies = await getCollection("technologies");
@@ -101,8 +106,25 @@ const relatedKnowledge = articlesCollection
     href: "/knowledge/" + entry.id + "/",
     description: entry.data.description,
   }));
+
+const technologyPath = "/technologies/" + technology.data.slug + "/";
+
+const technologyStructuredData = definedTerm(
+  technology.data.name,
+  technology.data.description,
+  technologyPath,
+  "technology",
+);
+
+const technologyBreadcrumbs = breadcrumbList([
+  { name: "Home", path: "/" },
+  { name: "Technologies", path: "/technologies/" },
+  { name: technology.data.name, path: technologyPath },
+]);
 ---
 
+<script type="application/ld+json" set:html={jsonLd(technologyStructuredData)} />
+<script type="application/ld+json" set:html={jsonLd(technologyBreadcrumbs)} />
 <SiteLayout
   title={technology.data.name}
   description={technology.data.description}

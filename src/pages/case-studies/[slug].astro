@@ -2,6 +2,11 @@
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import KnowledgeRelationships from "../../components/KnowledgeRelationships.astro";
+import {
+  breadcrumbList,
+  creativeWork,
+  jsonLd,
+} from "../../lib/structured-data";
 
 export async function getStaticPaths() {
   const caseStudies = await getCollection("caseStudies");
@@ -130,8 +135,25 @@ const relatedKnowledge = articlesCollection
     href: "/knowledge/" + entry.data.slug + "/",
     description: entry.data.description,
   }));
+
+const caseStudyPath = "/case-studies/" + caseStudy.data.slug + "/";
+
+const caseStudyStructuredData = creativeWork(
+  caseStudy.data.title,
+  caseStudy.data.summary,
+  caseStudyPath,
+  "case-study",
+);
+
+const caseStudyBreadcrumbs = breadcrumbList([
+  { name: "Home", path: "/" },
+  { name: "Case Studies", path: "/case-studies/" },
+  { name: caseStudy.data.title, path: caseStudyPath },
+]);
 ---
 
+<script type="application/ld+json" set:html={jsonLd(caseStudyStructuredData)} />
+<script type="application/ld+json" set:html={jsonLd(caseStudyBreadcrumbs)} />
 <SiteLayout
   title={caseStudy.data.title}
   description={caseStudy.data.summary}
