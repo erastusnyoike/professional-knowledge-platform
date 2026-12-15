@@ -1,0 +1,190 @@
+---
+interface RelationshipItem {
+  label: string;
+  href: string;
+  description?: string;
+}
+
+interface Props {
+  expertise?: RelationshipItem[];
+  technologies?: RelationshipItem[];
+  projects?: RelationshipItem[];
+  experience?: RelationshipItem[];
+  caseStudies?: RelationshipItem[];
+  knowledge?: RelationshipItem[];
+}
+
+const {
+  expertise = [],
+  technologies = [],
+  projects = [],
+  experience = [],
+  caseStudies = [],
+  knowledge = [],
+} = Astro.props;
+---
+
+{
+  expertise.length > 0 && (
+    <section class="relationship-section">
+      <h2>Related Expertise</h2>
+
+      <div class="relationship-grid">
+        {expertise.map((item) => (
+          <a class="relationship-card" href={item.href}>
+            <strong>{item.label}</strong>
+            {item.description && <span>{item.description}</span>}
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+{
+  technologies.length > 0 && (
+    <section class="relationship-section">
+      <h2>Technologies</h2>
+
+      <div class="tags">
+        {technologies.map((item) => (
+          <a class="tag-link" href={item.href}>
+            {item.label}
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+{
+  projects.length > 0 && (
+    <section class="relationship-section">
+      <h2>Related Projects</h2>
+
+      <div class="relationship-grid">
+        {projects.map((item) => (
+          <a class="relationship-card" href={item.href}>
+            <strong>{item.label}</strong>
+            {item.description && <span>{item.description}</span>}
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+{
+  experience.length > 0 && (
+    <section class="relationship-section">
+      <h2>Related Experience</h2>
+
+      <div class="relationship-grid">
+        {experience.map((item) => (
+          <a class="relationship-card" href={item.href}>
+            <strong>{item.label}</strong>
+            {item.description && <span>{item.description}</span>}
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+{
+  caseStudies.length > 0 && (
+    <section class="relationship-section">
+      <h2>Related Case Studies</h2>
+
+      <div class="relationship-grid">
+        {caseStudies.map((item) => (
+          <a class="relationship-card" href={item.href}>
+            <strong>{item.label}</strong>
+            {item.description && <span>{item.description}</span>}
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+{
+  knowledge.length > 0 && (
+    <section class="relationship-section">
+      <h2>Related Knowledge</h2>
+
+      <div class="relationship-grid">
+        {knowledge.map((item) => (
+          <a class="relationship-card" href={item.href}>
+            <strong>{item.label}</strong>
+            {item.description && <span>{item.description}</span>}
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .relationship-section {
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .relationship-section h2 {
+    margin: 0 0 20px;
+    font-size: 1.5rem;
+    letter-spacing: -0.025em;
+  }
+
+  .relationship-grid {
+    display: grid;
+    gap: 14px;
+  }
+
+  .relationship-card {
+    display: block;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+    background: #ffffff;
+  }
+
+  .relationship-card:hover {
+    border-color: #cbd5e1;
+  }
+
+  .relationship-card strong {
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .relationship-card span {
+    display: block;
+    color: #64748b;
+    line-height: 1.6;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tag-link {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+
+  .tag-link:hover {
+    text-decoration: underline;
+  }
+</style>

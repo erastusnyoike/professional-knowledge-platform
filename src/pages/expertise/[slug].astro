@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import KnowledgeRelationships from "../../components/KnowledgeRelationships.astro";
 
 export async function getStaticPaths() {
   const expertise = await getCollection("expertise");
@@ -17,6 +18,84 @@ export async function getStaticPaths() {
 
 const { expertise } = Astro.props;
 const { Content } = await render(expertise);
+
+const expertiseSlug = expertise.data.slug.toLowerCase();
+
+const technologiesCollection = await getCollection("technologies");
+const projectsCollection = await getCollection("projects");
+const experienceCollection = await getCollection("experience");
+const caseStudiesCollection = await getCollection("caseStudies");
+const articlesCollection = await getCollection("articles");
+
+const relatedTechnologies = technologiesCollection
+  .filter((entry) =>
+    entry.data.expertise.some(
+      (name) =>
+        name.toLowerCase() === expertise.data.title.toLowerCase()
+    )
+  )
+  .map((entry) => ({
+    label: entry.data.name,
+    href: "/technologies/" + entry.data.slug + "/",
+    description: entry.data.description,
+  }));
+
+const relatedProjects = projectsCollection
+  .filter((entry) =>
+    entry.data.expertise.some(
+      (name) =>
+        name.toLowerCase() === expertise.data.title.toLowerCase()
+    )
+  )
+  .map((entry) => ({
+    label: entry.data.title,
+    href: "/projects/" + entry.data.slug + "/",
+    description: entry.data.summary,
+  }));
+
+const relatedExperience = experienceCollection
+  .filter((entry) =>
+    entry.data.expertise.some(
+      (name) =>
+        name.toLowerCase() === expertise.data.title.toLowerCase()
+    )
+  )
+  .map((entry) => ({
+    label: entry.data.role + " — " + entry.data.organization,
+    href: "/experience/" + entry.id + "/",
+    description: entry.data.description,
+  }));
+
+const relatedCaseStudies = caseStudiesCollection
+  .filter((entry) =>
+    entry.data.expertise.some(
+      (name) =>
+        name.toLowerCase() === expertise.data.title.toLowerCase()
+    )
+  )
+  .map((entry) => ({
+    label: entry.data.title,
+    href: "/case-studies/" + entry.data.slug + "/",
+    description: entry.data.summary,
+  }));
+
+const relatedKnowledge = articlesCollection
+  .filter((entry) =>
+    entry.data.expertise.some(
+      (name) =>
+        name.toLowerCase() === expertise.data.title.toLowerCase()
+    )
+  )
+  .sort(
+    (a, b) =>
+      b.data.publishedDate.getTime() -
+      a.data.publishedDate.getTime()
+  )
+  .map((entry) => ({
+    label: entry.data.title,
+    href: "/knowledge/" + entry.id + "/",
+    description: entry.data.description,
+  }));
 ---
 
 <SiteLayout
@@ -26,14 +105,26 @@ const { Content } = await render(expertise);
   <article class="expertise-page">
     <div class="container">
       <header class="expertise-header">
-        <p class="eyebrow">Area of Expertise</p>
+        <p class="eyebrow">Professional Expertise</p>
+
         <h1>{expertise.data.title}</h1>
-        <p class="summary">{expertise.data.summary}</p>
+
+        <p class="summary">
+          {expertise.data.summary}
+        </p>
       </header>
 
       <div class="content">
         <Content />
       </div>
+
+      <KnowledgeRelationships
+        technologies={relatedTechnologies}
+        projects={relatedProjects}
+        experience={relatedExperience}
+        caseStudies={relatedCaseStudies}
+        knowledge={relatedKnowledge}
+      />
     </div>
   </article>
 </SiteLayout>
@@ -91,5 +182,15 @@ const { Content } = await render(expertise);
   .content :global(h3) {
     margin-top: 32px;
     color: #0f172a;
+  }
+
+  .content :global(a) {
+    text-decoration: underline;
+  }
+
+  .content :global(code) {
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: #f1f5f9;
   }
 </style>

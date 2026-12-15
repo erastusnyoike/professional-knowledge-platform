@@ -11,8 +11,10 @@ skills:
 technologies:
   - "JavaScript"
   - "Git"
-projects:
-  - "bizbooks"
+  - "Android"
+  - "Kotlin"
+  - "Gradle"
+projects: []
 featured: true
 ---
 

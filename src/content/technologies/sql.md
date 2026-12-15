@@ -6,6 +6,7 @@ description: "SQL is used for querying, transforming, and analyzing structured d
 projects: []
 expertise:
   - "Data Analytics"
+  - "Financial Engineering"
 ---
 
 SQL supports structured data analysis, database querying, and analytical workflows.

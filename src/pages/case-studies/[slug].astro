@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import KnowledgeRelationships from "../../components/KnowledgeRelationships.astro";
 
 export async function getStaticPaths() {
   const caseStudies = await getCollection("caseStudies");
@@ -17,6 +18,118 @@ export async function getStaticPaths() {
 
 const { caseStudy } = Astro.props;
 const { Content } = await render(caseStudy);
+
+const projectsCollection = await getCollection("projects");
+const expertiseCollection = await getCollection("expertise");
+const technologiesCollection = await getCollection("technologies");
+const experienceCollection = await getCollection("experience");
+const articlesCollection = await getCollection("articles");
+
+const projectTitle = caseStudy.data.project.toLowerCase();
+
+const relatedProjectSlugs = new Set(caseStudy.data.relatedProjects);
+
+const relatedProjects = projectsCollection
+  .filter(
+    (entry) =>
+      entry.data.title.toLowerCase() === projectTitle ||
+      relatedProjectSlugs.has(entry.data.slug)
+  )
+  .map((entry) => ({
+    label: entry.data.title,
+    href: "/projects/" + entry.data.slug + "/",
+    description: entry.data.summary,
+  }));
+
+const declaredExpertiseNames = new Set(
+  caseStudy.data.expertise.map((name) => name.toLowerCase())
+);
+
+const relatedExpertise = expertiseCollection
+  .filter((entry) =>
+    declaredExpertiseNames.has(entry.data.title.toLowerCase())
+  )
+  .map((entry) => ({
+    label: entry.data.title,
+    href: "/expertise/" + entry.data.slug + "/",
+    description: entry.data.summary,
+  }));
+
+const declaredTechnologyNames = new Set(
+  caseStudy.data.technologies.map((name) => name.toLowerCase())
+);
+
+const relatedTechnologies = technologiesCollection
+  .filter((entry) =>
+    declaredTechnologyNames.has(entry.data.name.toLowerCase())
+  )
+  .map((entry) => ({
+    label: entry.data.name,
+    href: "/technologies/" + entry.data.slug + "/",
+    description: entry.data.description,
+  }));
+
+const projectSlugsForExperience = new Set(
+  relatedProjects.map((project) => project.href.split("/")[2])
+);
+
+const relatedExperience = experienceCollection
+  .filter((entry) => {
+    const matchesProject = entry.data.projects.some((project) =>
+      projectSlugsForExperience.has(project)
+    );
+
+    const matchesExpertise = entry.data.expertise.some((name) =>
+      declaredExpertiseNames.has(name.toLowerCase())
+    );
+
+    const matchesTechnology = entry.data.technologies.some((name) =>
+      declaredTechnologyNames.has(name.toLowerCase())
+    );
+
+    return matchesProject || matchesExpertise || matchesTechnology;
+  })
+  .map((entry) => ({
+    label: entry.data.role + " — " + entry.data.organization,
+    href: "/experience/" + entry.id + "/",
+    description: entry.data.description,
+  }));
+
+const relatedKnowledge = articlesCollection
+  .filter((entry) => {
+    const matchesCaseStudy = entry.data.relatedCaseStudies.includes(
+      caseStudy.data.slug
+    );
+
+    const matchesProject = entry.data.relatedProjects.some((project) =>
+      projectSlugsForExperience.has(project)
+    );
+
+    const matchesExpertise = entry.data.expertise.some((name) =>
+      declaredExpertiseNames.has(name.toLowerCase())
+    );
+
+    const matchesTechnology = entry.data.technologies.some((name) =>
+      declaredTechnologyNames.has(name.toLowerCase())
+    );
+
+    return (
+      matchesCaseStudy ||
+      matchesProject ||
+      matchesExpertise ||
+      matchesTechnology
+    );
+  })
+  .sort(
+    (a, b) =>
+      b.data.publishedDate.getTime() -
+      a.data.publishedDate.getTime()
+  )
+  .map((entry) => ({
+    label: entry.data.title,
+    href: "/knowledge/" + entry.data.slug + "/",
+    description: entry.data.description,
+  }));
 ---
 
 <SiteLayout
@@ -38,11 +151,13 @@ const { Content } = await render(caseStudy);
           {caseStudy.data.summary}
         </p>
 
-        <div class="tags">
-          {caseStudy.data.technologies.map((technology) => (
-            <span>{technology}</span>
-          ))}
-        </div>
+        {relatedTechnologies.length > 0 && (
+          <div class="tags">
+            {relatedTechnologies.map((technology) => (
+              <a href={technology.href}>{technology.label}</a>
+            ))}
+          </div>
+        )}
       </div>
     </header>
 
@@ -52,29 +167,13 @@ const { Content } = await render(caseStudy);
       </main>
 
       <aside>
-        <section>
-          <h2>Expertise</h2>
-
-          <ul>
-            {caseStudy.data.expertise.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <h2>Related Projects</h2>
-
-          <ul>
-            {caseStudy.data.relatedProjects.map((project) => (
-              <li>
-                <a href={"/projects/" + project + "/"}>
-                  {project}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <KnowledgeRelationships
+          projects={relatedProjects}
+          expertise={relatedExpertise}
+          technologies={relatedTechnologies}
+          experience={relatedExperience}
+          knowledge={relatedKnowledge}
+        />
       </aside>
     </div>
   </article>
@@ -85,6 +184,11 @@ const { Content } = await render(caseStudy);
     padding: 56px 0 48px;
     background: #eef2ff;
     border-bottom: 1px solid #e2e8f0;
+  }
+
+  .container {
+    width: min(1180px, calc(100% - 40px));
+    margin-inline: auto;
   }
 
   .back-link {
@@ -124,19 +228,26 @@ const { Content } = await render(caseStudy);
     margin-top: 24px;
   }
 
-  .tags span {
+  .tags a {
     padding: 5px 10px;
     border-radius: 999px;
     background: white;
     border: 1px solid #cbd5e1;
+    color: #334155;
     font-size: 0.85rem;
+    text-decoration: none;
+  }
+
+  .tags a:hover {
+    text-decoration: underline;
   }
 
   .content-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-columns: minmax(0, 1fr) 320px;
     gap: 56px;
     padding-top: 56px;
+    padding-bottom: 72px;
   }
 
   .content {
@@ -155,26 +266,6 @@ const { Content } = await render(caseStudy);
 
   aside {
     align-self: start;
-    padding: 24px;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    background: #f8fafc;
-  }
-
-  aside section + section {
-    margin-top: 28px;
-  }
-
-  aside h2 {
-    font-size: 1rem;
-  }
-
-  aside ul {
-    padding-left: 20px;
-  }
-
-  aside li {
-    margin-bottom: 8px;
   }
 
   @media (max-width: 800px) {

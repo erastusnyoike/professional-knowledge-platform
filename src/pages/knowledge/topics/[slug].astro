@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../../layouts/SiteLayout.astro";
+import KnowledgeRelationships from "../../../components/KnowledgeRelationships.astro";
 
 export async function getStaticPaths() {
   const topics = await getCollection("topics");
@@ -18,12 +19,17 @@ export async function getStaticPaths() {
 const { topic } = Astro.props;
 
 const articles = await getCollection("articles");
+const projectsCollection = await getCollection("projects");
+const expertiseCollection = await getCollection("expertise");
+const technologiesCollection = await getCollection("technologies");
+const caseStudiesCollection = await getCollection("caseStudies");
+
+const topicName = topic.data.name.toLowerCase();
 
 const matchingArticles = articles
   .filter((article) =>
     article.data.topics.some(
-      (articleTopic) =>
-        articleTopic.toLowerCase() === topic.data.name.toLowerCase()
+      (articleTopic) => articleTopic.toLowerCase() === topicName
     )
   )
   .sort(
@@ -31,6 +37,62 @@ const matchingArticles = articles
       b.data.publishedDate.getTime() -
       a.data.publishedDate.getTime()
   );
+
+const relatedProjectSlugs = new Set(
+  matchingArticles.flatMap((article) => article.data.relatedProjects)
+);
+
+const relatedProjects = projectsCollection
+  .filter((entry) => relatedProjectSlugs.has(entry.data.slug))
+  .map((entry) => ({
+    label: entry.data.title,
+    href: "/projects/" + entry.data.slug + "/",
+    description: entry.data.summary,
+  }));
+
+const relatedExpertiseNames = new Set(
+  matchingArticles.flatMap((article) =>
+    article.data.expertise.map((name) => name.toLowerCase())
+  )
+);
+
+const relatedExpertise = expertiseCollection
+  .filter((entry) =>
+    relatedExpertiseNames.has(entry.data.title.toLowerCase())
+  )
+  .map((entry) => ({
+    label: entry.data.title,
+    href: "/expertise/" + entry.data.slug + "/",
+    description: entry.data.summary,
+  }));
+
+const relatedTechnologyNames = new Set(
+  matchingArticles.flatMap((article) =>
+    article.data.technologies.map((name) => name.toLowerCase())
+  )
+);
+
+const relatedTechnologies = technologiesCollection
+  .filter((entry) =>
+    relatedTechnologyNames.has(entry.data.name.toLowerCase())
+  )
+  .map((entry) => ({
+    label: entry.data.name,
+    href: "/technologies/" + entry.data.slug + "/",
+    description: entry.data.description,
+  }));
+
+const relatedCaseStudySlugs = new Set(
+  matchingArticles.flatMap((article) => article.data.relatedCaseStudies)
+);
+
+const relatedCaseStudies = caseStudiesCollection
+  .filter((entry) => relatedCaseStudySlugs.has(entry.data.slug))
+  .map((entry) => ({
+    label: entry.data.title,
+    href: "/case-studies/" + entry.data.slug + "/",
+    description: entry.data.summary,
+  }));
 
 const { Content } = await render(topic);
 ---
@@ -141,7 +203,7 @@ const { Content } = await render(topic);
                     </p>
 
                     <h3>
-                      <a href={`/knowledge/${article.id}/`}>
+                      <a href={`/knowledge/${article.data.slug}/`}>
                         {article.data.title}
                       </a>
                     </h3>
@@ -190,6 +252,18 @@ const { Content } = await render(topic);
           <h2>{topic.data.name}</h2>
           <p>{topic.data.description}</p>
         </div>
+
+        <KnowledgeRelationships
+          knowledge={matchingArticles.map((article) => ({
+            label: article.data.title,
+            href: "/knowledge/" + article.data.slug + "/",
+            description: article.data.description,
+          }))}
+          projects={relatedProjects}
+          expertise={relatedExpertise}
+          technologies={relatedTechnologies}
+          caseStudies={relatedCaseStudies}
+        />
 
         <div class="sidebar-card">
           <p class="sidebar-label">Explore</p>

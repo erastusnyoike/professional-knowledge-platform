@@ -18,9 +18,8 @@ lessons:
   - "A structured product architecture makes future financial features easier to add and maintain."
 technologies:
   - "JavaScript"
-  - "Web Application Development"
-  - "Financial Data Structures"
   - "Git"
+  - "Financial Software"
 expertise:
   - "Financial Engineering"
   - "Data Analytics"

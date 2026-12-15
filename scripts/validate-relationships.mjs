@@ -241,6 +241,13 @@ checkArrayReferences(
   "title",
 );
 
+checkArrayReferences(
+  "projects",
+  "technologies",
+  "technologies",
+  "name",
+);
+
 /*
  * Case studies
  *
@@ -260,6 +267,13 @@ checkArrayReferences(
   "expertise",
   "expertise",
   "title",
+);
+
+checkArrayReferences(
+  "caseStudies",
+  "technologies",
+  "technologies",
+  "name",
 );
 
 checkArrayReferences(
@@ -296,6 +310,157 @@ checkArrayReferences(
   "slug",
 );
 
+function checkBidirectionalArrayRelationship(
+  leftCollection,
+  leftField,
+  leftKeyField,
+  rightCollection,
+  rightField,
+  rightKeyField,
+) {
+  const leftItems = collections[leftCollection];
+  const rightItems = collections[rightCollection];
+
+  const rightByKey = new Map(
+    rightItems.map((item) => [
+      String(item.data[rightKeyField]).toLowerCase(),
+      item,
+    ])
+  );
+
+  for (const leftItem of leftItems) {
+    const leftReferences = leftItem.data[leftField];
+
+    if (!Array.isArray(leftReferences)) {
+      continue;
+    }
+
+    const leftKey = String(
+      leftItem.data[leftKeyField]
+    ).toLowerCase();
+
+    for (const reference of leftReferences) {
+      const rightKey = String(reference).toLowerCase();
+      const rightItem = rightByKey.get(rightKey);
+
+      if (!rightItem) {
+        continue;
+      }
+
+      const reciprocalReferences = rightItem.data[rightField];
+
+      if (!Array.isArray(reciprocalReferences)) {
+        fail(
+          `${path.relative(root, rightItem.filePath)} -> ${rightField}: ` +
+          `missing reciprocal array for ${leftCollection} "${leftKey}"`
+        );
+        continue;
+      }
+
+      const reciprocalValues = reciprocalReferences.map(
+        (value) => String(value).toLowerCase()
+      );
+
+      if (!reciprocalValues.includes(leftKey)) {
+        fail(
+          `${path.relative(root, leftItem.filePath)} -> ${leftField}: ` +
+          `"${reference}" does not reciprocally reference ` +
+          `${leftCollection} "${leftKey}"`
+        );
+      }
+    }
+  }
+}
+
+console.log("");
+console.log("=== BIDIRECTIONAL RELATIONSHIP AUDIT ===");
+
+/*
+ * Projects <-> Technologies
+ *
+ * Project technology references use technology names.
+ * Technology project references use project slugs.
+ */
+checkBidirectionalArrayRelationship(
+  "projects",
+  "technologies",
+  "slug",
+  "technologies",
+  "projects",
+  "slug",
+);
+
+checkBidirectionalArrayRelationship(
+  "technologies",
+  "projects",
+  "slug",
+  "projects",
+  "technologies",
+  "name",
+);
+
+/*
+ * Projects <-> Expertise
+ *
+ * Project expertise references use expertise titles.
+ * Expertise project references use project slugs.
+ */
+checkBidirectionalArrayRelationship(
+  "projects",
+  "expertise",
+  "slug",
+  "expertise",
+  "projects",
+  "slug",
+);
+
+checkBidirectionalArrayRelationship(
+  "expertise",
+  "projects",
+  "title",
+  "projects",
+  "expertise",
+  "title",
+);
+
+/*
+ * Expertise <-> Technologies
+ *
+ * Expertise.technologies contains technology NAMES.
+ * Technology.expertise contains expertise TITLES.
+ *
+ * Therefore:
+ *   Expertise -> Technology
+ *     left key  = expertise title
+ *     right key = technology name
+ *
+ *   Technology -> Expertise
+ *     left key  = technology name
+ *     right key = expertise title
+ */
+checkBidirectionalArrayRelationship(
+  "expertise",
+  "technologies",
+  "title",
+  "technologies",
+  "expertise",
+  "name",
+);
+
+checkBidirectionalArrayRelationship(
+  "technologies",
+  "expertise",
+  "name",
+  "expertise",
+  "technologies",
+  "title",
+);
+
+if (failures === 0) {
+  console.log("BIDIRECTIONAL RELATIONSHIP AUDIT PASSED");
+} else {
+  console.log("BIDIRECTIONAL RELATIONSHIP AUDIT FOUND FAILURES");
+}
 console.log("");
 console.log("=== RELATIONSHIP VALIDATION SUMMARY ===");
 console.log(`Articles: ${collections.articles.length}`);

@@ -3,8 +3,7 @@ name: "Excel"
 slug: "excel"
 category: "Data and Financial Analysis"
 description: "Excel is used for financial analysis, data analysis, reporting, modelling, and structured financial workflows."
-projects:
-  - "bizbooks"
+projects: []
 expertise:
   - "Data Analytics"
   - "Financial Engineering"
