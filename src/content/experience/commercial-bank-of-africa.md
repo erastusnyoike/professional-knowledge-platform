@@ -2,17 +2,29 @@
 organization: "Commercial Bank of Africa"
 role: "Sales Staff"
 type: "Employment"
-description: "Banking-sector sales experience involving customer engagement, product communication, and business development activities."
+startDate: null
+endDate: null
+location: "Kenya"
+description: "Banking sales experience involving customer engagement, financial products, communication, and commercial activities within a banking environment."
 responsibilities:
-  - "Engage with customers and communicate financial products and services."
-  - "Support sales and customer acquisition activities."
-  - "Build professional relationships with prospective and existing customers."
+  - "Customer engagement"
+  - "Financial product communication"
+  - "Sales activities"
+  - "Client relationship support"
 skills:
+  - "Banking"
   - "Financial Services"
-  - "Sales"
-  - "Customer Engagement"
-  - "Business Development"
+  - "Customer Relationship Management"
+  - "Communication"
+expertise: []
+technologies: []
 projects: []
 ---
 
-Banking-sector experience combining financial-services exposure, customer engagement, and sales activities.
+## Overview
+
+Worked in a banking sales environment involving customer engagement and financial product communication.
+
+## Professional Relevance
+
+This experience provides practical exposure to financial services and customer-facing financial operations, complementing later work in financial engineering, financial technology, and data analytics.

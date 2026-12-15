@@ -8,6 +8,7 @@ const collectionDirectories = {
   articles: "articles",
   caseStudies: "case-studies",
   expertise: "expertise",
+  experience: "experience",
   projects: "projects",
   technologies: "technologies",
   topics: "topics",
@@ -268,6 +269,33 @@ checkArrayReferences(
   "slug",
 );
 
+/*
+ * Experience
+ *
+ * Experience records connect professional work to
+ * expertise, technologies, and projects.
+ */
+checkArrayReferences(
+  "experience",
+  "expertise",
+  "expertise",
+  "title",
+);
+
+checkArrayReferences(
+  "experience",
+  "technologies",
+  "technologies",
+  "name",
+);
+
+checkArrayReferences(
+  "experience",
+  "projects",
+  "projects",
+  "slug",
+);
+
 console.log("");
 console.log("=== RELATIONSHIP VALIDATION SUMMARY ===");
 console.log(`Articles: ${collections.articles.length}`);
@@ -275,6 +303,7 @@ console.log(`Topics: ${collections.topics.length}`);
 console.log(`Technologies: ${collections.technologies.length}`);
 console.log(`Projects: ${collections.projects.length}`);
 console.log(`Expertise: ${collections.expertise.length}`);
+console.log(`Experience: ${collections.experience.length}`);
 console.log(`Case Studies: ${collections.caseStudies.length}`);
 
 if (failures > 0) {

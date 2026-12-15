@@ -14,6 +14,34 @@ export async function getStaticPaths() {
 const { item } = Astro.props;
 const { Content } = await render(item);
 
+const expertiseCollection = await getCollection("expertise");
+const technologiesCollection = await getCollection("technologies");
+const projectsCollection = await getCollection("projects");
+
+const expertiseByTitle = new Map(
+  expertiseCollection.map((entry) => [entry.data.title.toLowerCase(), entry])
+);
+
+const technologyByName = new Map(
+  technologiesCollection.map((entry) => [entry.data.name.toLowerCase(), entry])
+);
+
+const projectBySlug = new Map(
+  projectsCollection.map((entry) => [entry.data.slug.toLowerCase(), entry])
+);
+
+const relatedExpertise = item.data.expertise
+  .map((name) => expertiseByTitle.get(name.toLowerCase()))
+  .filter(Boolean);
+
+const relatedTechnologies = item.data.technologies
+  .map((name) => technologyByName.get(name.toLowerCase()))
+  .filter(Boolean);
+
+const relatedProjects = item.data.projects
+  .map((slug) => projectBySlug.get(slug.toLowerCase()))
+  .filter(Boolean);
+
 const title = item.data.role + " — " + item.data.organization;
 ---
 
@@ -64,6 +92,50 @@ const title = item.data.role + " — " + item.data.organization;
           <div class="tags">
             {item.data.skills.map((skill) => (
               <span>{skill}</span>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {relatedExpertise.length > 0 && (
+        <section class="detail">
+          <h2>Related Expertise</h2>
+
+          <div class="links">
+            {relatedExpertise.map((entry) => (
+              <a class="link-card" href={"/expertise/" + entry.data.slug + "/"}>
+                <strong>{entry.data.title}</strong>
+                <span>{entry.data.summary}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {relatedTechnologies.length > 0 && (
+        <section class="detail">
+          <h2>Related Technologies</h2>
+
+          <div class="tags">
+            {relatedTechnologies.map((entry) => (
+              <a class="tag-link" href={"/technologies/" + entry.data.slug + "/"}>
+                {entry.data.name}
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {relatedProjects.length > 0 && (
+        <section class="detail">
+          <h2>Related Projects</h2>
+
+          <div class="links">
+            {relatedProjects.map((entry) => (
+              <a class="link-card" href={"/projects/" + entry.data.slug + "/"}>
+                <strong>{entry.data.title}</strong>
+                <span>{entry.data.summary}</span>
+              </a>
             ))}
           </div>
         </section>
@@ -153,11 +225,50 @@ const title = item.data.role + " — " + item.data.organization;
     gap: 10px;
   }
 
-  .tags span {
+  .tags span,
+  .tag-link {
     padding: 7px 12px;
     border-radius: 999px;
     background: #f1f5f9;
     color: #334155;
     font-size: 0.9rem;
+  }
+
+  .tag-link {
+    display: inline-block;
+    text-decoration: none;
+  }
+
+  .tag-link:hover {
+    text-decoration: underline;
+  }
+
+  .links {
+    display: grid;
+    gap: 14px;
+  }
+
+  .link-card {
+    display: block;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .link-card:hover {
+    border-color: #cbd5e1;
+  }
+
+  .link-card strong {
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .link-card span {
+    display: block;
+    color: #64748b;
+    line-height: 1.6;
   }
 </style>

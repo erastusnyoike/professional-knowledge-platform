@@ -1,20 +1,43 @@
 ---
 organization: "Kiiri Secondary School"
-role: "Teacher of Mathematics and Business Studies; Dean of Studies"
+role: "Teacher of Mathematics and Business Studies / Dean of Studies"
 type: "Employment"
-description: "Secondary-school teaching and academic administration experience covering Mathematics, Business Studies, and academic coordination."
+startDate: null
+endDate: null
+location: "Kenya"
+description: "Teaching and academic administration involving Mathematics, Business Studies, student performance analysis, academic planning, and coordination of learning activities."
 responsibilities:
-  - "Teach Mathematics and Business Studies."
-  - "Support students' academic development and learning."
-  - "Coordinate academic activities in the role of Dean of Studies."
-  - "Support planning and monitoring of academic performance."
+  - "Teaching Mathematics"
+  - "Teaching Business Studies"
+  - "Academic planning"
+  - "Student performance monitoring"
+  - "Academic administration"
 skills:
   - "Mathematics"
   - "Business Studies"
-  - "Teaching"
   - "Academic Administration"
+  - "Performance Analysis"
   - "Planning"
+expertise:
+  - "Data Analytics"
+technologies: []
 projects: []
 ---
 
-Teaching and academic administration experience combining quantitative education, business studies, student support, and academic coordination.
+## Overview
+
+Worked as a teacher of Mathematics and Business Studies while also serving as Dean of Studies.
+
+## Core Work
+
+Responsibilities included:
+
+- teaching Mathematics
+- teaching Business Studies
+- academic planning
+- monitoring student performance
+- coordinating academic activities
+
+## Professional Relevance
+
+The role strengthened quantitative reasoning, structured problem solving, analysis, planning, and communication skills.

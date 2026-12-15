@@ -73,6 +73,8 @@ const experience = defineCollection({
     description: z.string(),
     responsibilities: z.array(z.string()).default([]),
     skills: z.array(z.string()).default([]),
+    expertise: z.array(z.string()).default([]),
+    technologies: z.array(z.string()).default([]),
     projects: z.array(z.string()).default([]),
   }),
 });
