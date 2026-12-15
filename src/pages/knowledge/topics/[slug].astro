@@ -2,6 +2,11 @@
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../../layouts/SiteLayout.astro";
 import KnowledgeRelationships from "../../../components/KnowledgeRelationships.astro";
+import {
+  breadcrumbList,
+  jsonLd,
+  topicCollectionPage,
+} from "../../../lib/structured-data";
 
 export async function getStaticPaths() {
   const topics = await getCollection("topics");
@@ -95,6 +100,20 @@ const relatedCaseStudies = caseStudiesCollection
   }));
 
 const { Content } = await render(topic);
+
+const topicPath = `/knowledge/topics/${topic.data.slug}/`;
+
+const topicStructuredData = topicCollectionPage(
+  topic.data.name,
+  topic.data.description,
+  topicPath,
+);
+
+const topicBreadcrumbs = breadcrumbList([
+  { name: "Home", path: "/" },
+  { name: "Knowledge", path: "/knowledge/" },
+  { name: topic.data.name, path: topicPath },
+]);
 ---
 
 <SiteLayout
@@ -103,53 +122,12 @@ const { Content } = await render(topic);
 >
   <script
     type="application/ld+json"
-    set:html={JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: topic.data.name,
-      description: topic.data.description,
-      url: new URL(
-        `/knowledge/topics/${topic.data.slug}/`,
-        Astro.site ?? Astro.url.origin
-      ).toString()
-    })}
+    set:html={jsonLd(topicStructuredData)}
   />
 
   <script
     type="application/ld+json"
-    set:html={JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: new URL(
-            "/",
-            Astro.site ?? Astro.url.origin
-          ).toString()
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Knowledge",
-          item: new URL(
-            "/knowledge/",
-            Astro.site ?? Astro.url.origin
-          ).toString()
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: topic.data.name,
-          item: new URL(
-            `/knowledge/topics/${topic.data.slug}/`,
-            Astro.site ?? Astro.url.origin
-          ).toString()
-        }
-      ]
-    })}
+    set:html={jsonLd(topicBreadcrumbs)}
   />
 
   <section class="hero">

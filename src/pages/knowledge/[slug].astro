@@ -1,6 +1,11 @@
 ---
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import {
+  article as articleStructuredData,
+  breadcrumbList,
+  jsonLd,
+} from "../../lib/structured-data";
 
 export async function getStaticPaths() {
   const articles = await getCollection("articles");
@@ -101,6 +106,27 @@ const canonicalUrl = new URL(
   "/knowledge/" + article.id + "/",
   Astro.site ?? Astro.url.origin
 ).toString();
+
+const articlePath = "/knowledge/" + article.id + "/";
+
+const articleStructuredDataObject = articleStructuredData(
+  article.data.title,
+  article.data.description,
+  articlePath,
+  article.data.publishedDate.toISOString(),
+  article.data.author,
+  article.data.category,
+  [...article.data.tags, ...article.data.topics],
+  article.data.updatedDate
+    ? article.data.updatedDate.toISOString()
+    : undefined,
+);
+
+const articleBreadcrumbs = breadcrumbList([
+  { name: "Home", path: "/" },
+  { name: "Knowledge", path: "/knowledge/" },
+  { name: article.data.title, path: articlePath },
+]);
 ---
 
 <SiteLayout
@@ -359,73 +385,14 @@ const canonicalUrl = new URL(
     </div>
 
     <script
-      type="application/ld+json"
-      set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Article",
-        headline: article.data.title,
-        description: article.data.description,
-        datePublished: article.data.publishedDate.toISOString(),
-        ...(article.data.updatedDate
-          ? {
-              dateModified:
-                article.data.updatedDate.toISOString(),
-            }
-          : {}),
-        author: {
-          "@type": "Organization",
-          name: article.data.author,
-        },
-        publisher: {
-          "@type": "Organization",
-          name: "Professional Knowledge Platform",
-        },
-        mainEntityOfPage: {
-          "@type": "WebPage",
-          "@id": canonicalUrl,
-        },
-        url: canonicalUrl,
-        articleSection: article.data.category,
-        keywords: [
-          ...article.data.tags,
-          ...article.data.topics,
-        ],
-      })}
-    />
+  type="application/ld+json"
+  set:html={jsonLd(articleStructuredDataObject)}
+/>
 
     <script
-      type="application/ld+json"
-      set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: new URL(
-              "/",
-              Astro.site ?? Astro.url.origin
-            ).toString(),
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Knowledge",
-            item: new URL(
-              "/knowledge/",
-              Astro.site ?? Astro.url.origin
-            ).toString(),
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: article.data.title,
-            item: canonicalUrl,
-          },
-        ],
-      })}
-    />
+  type="application/ld+json"
+  set:html={jsonLd(articleBreadcrumbs)}
+/>
 
   </article>
 </SiteLayout>

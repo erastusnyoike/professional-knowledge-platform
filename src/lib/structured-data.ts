@@ -76,6 +76,10 @@ export function definedTerm(
     name,
     description,
     url: absoluteUrl(path),
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": entityId(path, "webpage"),
+    },
   };
 }
 
@@ -191,6 +195,29 @@ export function collectionPage(
     name,
     description,
     url: absoluteUrl(path),
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": entityId(path, "webpage"),
+    },
+  };
+}
+
+export function topicCollectionPage(
+  name: string,
+  description: string,
+  path: string,
+): StructuredData {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": entityId(path, "topic"),
+    name,
+    description,
+    url: absoluteUrl(path),
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": entityId(path, "webpage"),
+    },
   };
 }
 
