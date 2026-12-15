@@ -1,6 +1,11 @@
 ---
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import {
+  breadcrumbList,
+  jsonLd,
+  organizationRole,
+} from "../../lib/structured-data";
 
 export async function getStaticPaths() {
   const experiences = await getCollection("experience");
@@ -43,12 +48,44 @@ const relatedProjects = item.data.projects
   .filter(Boolean);
 
 const title = item.data.role + " — " + item.data.organization;
+
+const experiencePath = "/experience/" + item.id + "/";
+
+const experienceStructuredData = organizationRole(
+  item.data.role,
+  item.data.organization,
+  item.data.description,
+  experiencePath,
+  "experience",
+  item.data.startDate
+    ? item.data.startDate.toISOString().slice(0, 10)
+    : undefined,
+  item.data.endDate
+    ? item.data.endDate.toISOString().slice(0, 10)
+    : undefined,
+  item.data.location,
+);
+
+const experienceBreadcrumbs = breadcrumbList([
+  { name: "Home", path: "/" },
+  { name: "Experience", path: "/experience/" },
+  { name: title, path: experiencePath },
+]);
 ---
 
 <SiteLayout
   title={title}
   description={item.data.description}
 >
+  <script
+    type="application/ld+json"
+    set:html={jsonLd(experienceStructuredData)}
+  />
+  <script
+    type="application/ld+json"
+    set:html={jsonLd(experienceBreadcrumbs)}
+  />
+
   <article class="section">
     <div class="container">
       <p class="back">

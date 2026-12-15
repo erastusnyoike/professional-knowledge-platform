@@ -101,6 +101,46 @@ export function creativeWork(
   };
 }
 
+export function organizationRole(
+  roleName: string,
+  organizationName: string,
+  description: string,
+  path: string,
+  fragment: string,
+  startDate?: string,
+  endDate?: string,
+  location?: string,
+): StructuredData {
+  const id = entityId(path, fragment);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "OrganizationRole",
+    "@id": id,
+    name: `${roleName} — ${organizationName}`,
+    roleName,
+    description,
+    url: absoluteUrl(path),
+    memberOf: {
+      "@type": "Organization",
+      name: organizationName,
+    },
+    ...(startDate ? { startDate } : {}),
+    ...(endDate ? { endDate } : {}),
+    ...(location
+      ? {
+          location: {
+            "@type": "Place",
+            name: location,
+          },
+        }
+      : {}),
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": entityId(path, "webpage"),
+    },
+  };
+}
 export function article(
   headline: string,
   description: string,
