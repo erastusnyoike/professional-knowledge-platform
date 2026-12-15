@@ -1,0 +1,4 @@
+﻿User-agent: *
+Allow: /
+
+Sitemap: https://professional-knowledge-platform.pages.dev/sitemap-index.xml

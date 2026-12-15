@@ -1,0 +1,109 @@
+---
+import { getCollection } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+const technologies = await getCollection("technologies");
+
+const sortedTechnologies = technologies.sort((a, b) =>
+  a.data.name.localeCompare(b.data.name)
+);
+---
+
+<SiteLayout
+  title="Technologies"
+  description="Technologies, software, programming languages, analytical tools, and development tools used across professional projects and applied work."
+>
+  <section class="page-header">
+    <div class="container">
+      <p class="eyebrow">Technical ecosystem</p>
+      <h1>Technologies</h1>
+      <p>
+        A structured index of programming languages, analytical tools,
+        development technologies, and software used across projects and
+        professional work.
+      </p>
+    </div>
+  </section>
+
+  <section class="container technology-grid">
+    {
+      sortedTechnologies.map((technology) => (
+        <article class="technology-card">
+          <p class="category">{technology.data.category}</p>
+
+          <h2>{technology.data.name}</h2>
+
+          <p>{technology.data.description}</p>
+
+          <a href={"/technologies/" + technology.data.slug + "/"}>
+            Explore technology
+          </a>
+        </article>
+      ))
+    }
+  </section>
+</SiteLayout>
+
+<style>
+  .page-header {
+    padding: 72px 0 40px;
+    background: #eef2ff;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .page-header h1 {
+    margin: 0 0 16px;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    letter-spacing: -0.04em;
+  }
+
+  .page-header p {
+    max-width: 760px;
+    color: #475569;
+    font-size: 1.1rem;
+  }
+
+  .eyebrow,
+  .category {
+    color: #6366f1;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .technology-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding-top: 48px;
+  }
+
+  .technology-card {
+    padding: 28px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+  }
+
+  .technology-card h2 {
+    margin: 8px 0 12px;
+  }
+
+  .technology-card p {
+    color: #475569;
+  }
+
+  .technology-card a {
+    display: inline-block;
+    margin-top: 12px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  @media (max-width: 760px) {
+    .technology-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

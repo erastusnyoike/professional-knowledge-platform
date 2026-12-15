@@ -1,0 +1,163 @@
+---
+import { getCollection, render } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+export async function getStaticPaths() {
+  const experiences = await getCollection("experience");
+
+  return experiences.map((item) => ({
+    params: { slug: item.id },
+    props: { item },
+  }));
+}
+
+const { item } = Astro.props;
+const { Content } = await render(item);
+
+const title = item.data.role + " — " + item.data.organization;
+---
+
+<SiteLayout
+  title={title}
+  description={item.data.description}
+>
+  <article class="section">
+    <div class="container">
+      <p class="back">
+        <a href="/experience/">← All experience</a>
+      </p>
+
+      <header class="header">
+        <p class="type">{item.data.type}</p>
+
+        <h1>{item.data.role}</h1>
+
+        <p class="organization">
+          {item.data.organization}
+        </p>
+
+        {item.data.location && (
+          <p class="meta">{item.data.location}</p>
+        )}
+      </header>
+
+      <div class="content">
+        <Content />
+      </div>
+
+      {item.data.responsibilities.length > 0 && (
+        <section class="detail">
+          <h2>Responsibilities</h2>
+
+          <ul>
+            {item.data.responsibilities.map((responsibility) => (
+              <li>{responsibility}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {item.data.skills.length > 0 && (
+        <section class="detail">
+          <h2>Skills</h2>
+
+          <div class="tags">
+            {item.data.skills.map((skill) => (
+              <span>{skill}</span>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </article>
+</SiteLayout>
+
+<style>
+  .section {
+    padding: 72px 0;
+  }
+
+  .container {
+    width: min(900px, calc(100% - 40px));
+    margin-inline: auto;
+  }
+
+  .back {
+    margin: 0 0 40px;
+  }
+
+  .back a {
+    color: #475569;
+    text-decoration: none;
+  }
+
+  .back a:hover {
+    text-decoration: underline;
+  }
+
+  .header {
+    padding-bottom: 40px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .type {
+    margin: 0 0 10px;
+    color: #64748b;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    letter-spacing: -0.04em;
+  }
+
+  .organization {
+    margin: 12px 0 0;
+    font-size: 1.2rem;
+    font-weight: 650;
+    color: #475569;
+  }
+
+  .meta {
+    color: #64748b;
+  }
+
+  .content {
+    margin-top: 40px;
+    font-size: 1.05rem;
+  }
+
+  .content :global(p) {
+    margin: 0 0 20px;
+  }
+
+  .detail {
+    margin-top: 48px;
+  }
+
+  .detail h2 {
+    margin-bottom: 18px;
+  }
+
+  .detail li {
+    margin-bottom: 10px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tags span {
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 0.9rem;
+  }
+</style>

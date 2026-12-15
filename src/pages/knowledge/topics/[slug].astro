@@ -1,0 +1,455 @@
+---
+import { getCollection, render } from "astro:content";
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+
+export async function getStaticPaths() {
+  const topics = await getCollection("topics");
+
+  return topics.map((topic) => ({
+    params: {
+      slug: topic.data.slug,
+    },
+    props: {
+      topic,
+    },
+  }));
+}
+
+const { topic } = Astro.props;
+
+const articles = await getCollection("articles");
+
+const matchingArticles = articles
+  .filter((article) =>
+    article.data.topics.some(
+      (articleTopic) =>
+        articleTopic.toLowerCase() === topic.data.name.toLowerCase()
+    )
+  )
+  .sort(
+    (a, b) =>
+      b.data.publishedDate.getTime() -
+      a.data.publishedDate.getTime()
+  );
+
+const { Content } = await render(topic);
+---
+
+<SiteLayout
+  title={topic.data.name}
+  description={topic.data.description}
+>
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: topic.data.name,
+      description: topic.data.description,
+      url: new URL(
+        `/knowledge/topics/${topic.data.slug}/`,
+        Astro.site ?? Astro.url.origin
+      ).toString()
+    })}
+  />
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: new URL(
+            "/",
+            Astro.site ?? Astro.url.origin
+          ).toString()
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Knowledge",
+          item: new URL(
+            "/knowledge/",
+            Astro.site ?? Astro.url.origin
+          ).toString()
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: topic.data.name,
+          item: new URL(
+            `/knowledge/topics/${topic.data.slug}/`,
+            Astro.site ?? Astro.url.origin
+          ).toString()
+        }
+      ]
+    })}
+  />
+
+  <section class="hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="/knowledge/">Knowledge</a>
+        <span>/</span>
+        <span>{topic.data.name}</span>
+      </nav>
+
+      <p class="eyebrow">{topic.data.category}</p>
+
+      <h1>{topic.data.name}</h1>
+
+      <p class="description">
+        {topic.data.description}
+      </p>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container layout">
+
+      <main>
+        <article class="topic-content">
+          <Content />
+        </article>
+
+        <section class="articles-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Knowledge</p>
+              <h2>Articles in this topic</h2>
+            </div>
+
+            <span class="count">
+              {matchingArticles.length}
+              {matchingArticles.length === 1 ? " article" : " articles"}
+            </span>
+          </div>
+
+          {
+            matchingArticles.length > 0 ? (
+              <div class="article-list">
+                {matchingArticles.map((article) => (
+                  <article class="article-card">
+                    <p class="article-category">
+                      {article.data.category}
+                    </p>
+
+                    <h3>
+                      <a href={`/knowledge/${article.id}/`}>
+                        {article.data.title}
+                      </a>
+                    </h3>
+
+                    <p class="article-description">
+                      {article.data.description}
+                    </p>
+
+                    <div class="article-meta">
+                      <span>
+                        {article.data.publishedDate.toLocaleDateString(
+                          "en-GB",
+                          {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric"
+                          }
+                        )}
+                      </span>
+
+                      {
+                        article.data.readingTime && (
+                          <span>{article.data.readingTime}</span>
+                        )
+                      }
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div class="empty-state">
+                <h3>No articles yet</h3>
+                <p>
+                  Knowledge articles for this topic will appear here as
+                  the knowledge base grows.
+                </p>
+              </div>
+            )
+          }
+        </section>
+      </main>
+
+      <aside>
+        <div class="sidebar-card">
+          <p class="sidebar-label">Topic</p>
+          <h2>{topic.data.name}</h2>
+          <p>{topic.data.description}</p>
+        </div>
+
+        <div class="sidebar-card">
+          <p class="sidebar-label">Explore</p>
+
+          <ul class="sidebar-links">
+            <li>
+              <a href="/knowledge/">All Knowledge</a>
+            </li>
+            <li>
+              <a href="/expertise/">Expertise</a>
+            </li>
+            <li>
+              <a href="/technologies/">Technologies</a>
+            </li>
+            <li>
+              <a href="/projects/">Projects</a>
+            </li>
+            <li>
+              <a href="/case-studies/">Case Studies</a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .hero {
+    padding: 56px 0 48px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #ffffff;
+  }
+
+  .container {
+    width: min(1120px, calc(100% - 40px));
+    margin-inline: auto;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+
+  .breadcrumbs a {
+    text-decoration: none;
+  }
+
+  .breadcrumbs a:hover {
+    color: #0f172a;
+  }
+
+  .eyebrow {
+    margin: 0 0 10px;
+    color: #475569;
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    max-width: 800px;
+    margin: 0;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  .description {
+    max-width: 760px;
+    margin: 22px 0 0;
+    color: #475569;
+    font-size: 1.15rem;
+  }
+
+  .content-section {
+    padding: 56px 0;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 56px;
+    align-items: start;
+  }
+
+  .topic-content {
+    max-width: 780px;
+    margin-bottom: 56px;
+  }
+
+  .topic-content :global(p) {
+    color: #475569;
+    font-size: 1.05rem;
+  }
+
+  .articles-section {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 40px;
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.65rem;
+    letter-spacing: -0.025em;
+  }
+
+  .count {
+    color: #64748b;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .article-list {
+    display: grid;
+    gap: 18px;
+  }
+
+  .article-card {
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+  }
+
+  .article-category {
+    margin: 0 0 8px;
+    color: #64748b;
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .article-card h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    line-height: 1.3;
+  }
+
+  .article-card h3 a {
+    text-decoration: none;
+  }
+
+  .article-card h3 a:hover {
+    text-decoration: underline;
+  }
+
+  .article-description {
+    margin: 12px 0 0;
+    color: #475569;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 18px;
+    color: #64748b;
+    font-size: 0.85rem;
+  }
+
+  .empty-state {
+    padding: 28px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    background: #f8fafc;
+  }
+
+  .empty-state h3 {
+    margin-top: 0;
+  }
+
+  .empty-state p {
+    margin-bottom: 0;
+    color: #64748b;
+  }
+
+  aside {
+    position: sticky;
+    top: 24px;
+  }
+
+  .sidebar-card {
+    margin-bottom: 18px;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+  }
+
+  .sidebar-label {
+    margin: 0 0 8px;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .sidebar-card h2 {
+    margin-bottom: 10px;
+    font-size: 1.15rem;
+  }
+
+  .sidebar-card p:not(.sidebar-label) {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+
+  .sidebar-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .sidebar-links li + li {
+    margin-top: 10px;
+  }
+
+  .sidebar-links a {
+    color: #475569;
+    text-decoration: none;
+  }
+
+  .sidebar-links a:hover {
+    color: #0f172a;
+  }
+
+  @media (max-width: 800px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+
+    aside {
+      position: static;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .section-heading {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 8px;
+    }
+  }
+</style>

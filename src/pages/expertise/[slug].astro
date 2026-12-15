@@ -1,0 +1,95 @@
+---
+import { getCollection, render } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+export async function getStaticPaths() {
+  const expertise = await getCollection("expertise");
+
+  return expertise.map((item) => ({
+    params: {
+      slug: item.id,
+    },
+    props: {
+      expertise: item,
+    },
+  }));
+}
+
+const { expertise } = Astro.props;
+const { Content } = await render(expertise);
+---
+
+<SiteLayout
+  title={expertise.data.title}
+  description={expertise.data.summary}
+>
+  <article class="expertise-page">
+    <div class="container">
+      <header class="expertise-header">
+        <p class="eyebrow">Area of Expertise</p>
+        <h1>{expertise.data.title}</h1>
+        <p class="summary">{expertise.data.summary}</p>
+      </header>
+
+      <div class="content">
+        <Content />
+      </div>
+    </div>
+  </article>
+</SiteLayout>
+
+<style>
+  .expertise-page {
+    padding: 72px 0;
+  }
+
+  .container {
+    width: min(900px, calc(100% - 40px));
+    margin-inline: auto;
+  }
+
+  .expertise-header {
+    padding-bottom: 48px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 48px;
+  }
+
+  .eyebrow {
+    margin: 0 0 12px;
+    color: #64748b;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  h1 {
+    margin: 0 0 20px;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+  }
+
+  .summary {
+    margin: 0;
+    color: #475569;
+    font-size: 1.25rem;
+    line-height: 1.7;
+  }
+
+  .content {
+    color: #334155;
+    font-size: 1.05rem;
+    line-height: 1.8;
+  }
+
+  .content :global(h2) {
+    margin-top: 48px;
+    color: #0f172a;
+  }
+
+  .content :global(h3) {
+    margin-top: 32px;
+    color: #0f172a;
+  }
+</style>

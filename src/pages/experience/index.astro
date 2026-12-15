@@ -1,0 +1,143 @@
+---
+import { getCollection } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+const experiences = await getCollection("experience");
+---
+
+<SiteLayout
+  title="Experience"
+  description="Professional experience spanning data analytics, actuarial work, financial services, education, research, and freelance work."
+>
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow">Professional Experience</p>
+
+      <h1>Experience</h1>
+
+      <p class="intro">
+        A structured record of professional experience, applied responsibilities,
+        skills, and areas of work.
+      </p>
+
+      <div class="grid">
+        {experiences.map((item) => (
+          <article class="card">
+            <p class="type">{item.data.type}</p>
+
+            <h2>
+              <a href={"/experience/" + item.id + "/"}>
+                {item.data.role}
+              </a>
+            </h2>
+
+            <p class="organization">
+              {item.data.organization}
+            </p>
+
+            <p>{item.data.description}</p>
+
+            <a class="read-more" href={"/experience/" + item.id + "/"}>
+              View experience
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .section {
+    padding: 72px 0;
+  }
+
+  .container {
+    width: min(1120px, calc(100% - 40px));
+    margin-inline: auto;
+  }
+
+  .eyebrow {
+    margin: 0 0 10px;
+    color: #64748b;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.3rem, 6vw, 4rem);
+    letter-spacing: -0.04em;
+  }
+
+  .intro {
+    max-width: 720px;
+    margin: 20px 0 48px;
+    color: #475569;
+    font-size: 1.1rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #ffffff;
+  }
+
+  .type {
+    margin: 0 0 8px;
+    color: #64748b;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  h2 a {
+    text-decoration: none;
+  }
+
+  h2 a:hover {
+    text-decoration: underline;
+  }
+
+  .organization {
+    margin: 8px 0 16px;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  .card p:not(.type):not(.organization) {
+    color: #475569;
+  }
+
+  .read-more {
+    display: inline-block;
+    margin-top: 12px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .read-more:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

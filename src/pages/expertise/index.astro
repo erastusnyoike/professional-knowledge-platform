@@ -1,0 +1,127 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { getCollection } from "astro:content";
+
+const expertise = await getCollection("expertise");
+---
+
+<SiteLayout
+  title="Expertise"
+  description="Professional areas of expertise spanning financial engineering, data analytics, quantitative finance, AI evaluation, and applied technology."
+>
+  <section class="listing">
+    <div class="container">
+      <header class="page-header">
+        <p class="eyebrow">Professional Knowledge</p>
+        <h1>Expertise</h1>
+        <p class="intro">
+          Structured areas of professional capability, technical knowledge,
+          analytical methods, and applied experience.
+        </p>
+      </header>
+
+      <div class="grid">
+        {expertise.map((item) => (
+          <article class="card">
+            <h2>
+              <a href={"/expertise/" + item.id + "/"}>
+                {item.data.title}
+              </a>
+            </h2>
+
+            <p>{item.data.summary}</p>
+
+            <a class="read-more" href={"/expertise/" + item.id + "/"}>
+              Explore expertise
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .listing {
+    padding: 72px 0;
+  }
+
+  .container {
+    width: min(1120px, calc(100% - 40px));
+    margin-inline: auto;
+  }
+
+  .page-header {
+    max-width: 760px;
+    margin-bottom: 48px;
+  }
+
+  .eyebrow {
+    margin: 0 0 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  h1 {
+    margin: 0 0 16px;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  .intro {
+    margin: 0;
+    color: #475569;
+    font-size: 1.15rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #ffffff;
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: 1.5rem;
+  }
+
+  h2 a {
+    text-decoration: none;
+  }
+
+  h2 a:hover {
+    text-decoration: underline;
+  }
+
+  .card p {
+    color: #475569;
+  }
+
+  .read-more {
+    display: inline-block;
+    margin-top: 8px;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .read-more:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
