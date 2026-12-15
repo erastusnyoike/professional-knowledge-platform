@@ -1,5 +1,6 @@
 ---
 organization: "Essayshark.com"
+seoTitle: "Data Analytics — Essayshark"
 role: "Data Analytics Freelancer"
 type: "Freelance"
 startDate: "2017-03-01"

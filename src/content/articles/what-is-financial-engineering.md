@@ -1,5 +1,6 @@
 ---
 title: "What Is Financial Engineering? A Practical Framework for Quantitative Finance"
+seoTitle: "What Is Financial Engineering?"
 slug: "what-is-financial-engineering"
 description: "An applied introduction to financial engineering, covering quantitative finance, mathematical modelling, data analysis, risk, valuation, and technology."
 publishedDate: 2026-12-15

@@ -1,11 +1,15 @@
 ---
 organization: "Africa Inland Church Kandara"
 role: "CED Treasurer"
+seoTitle: "CED Treasurer — AIC Kandara"
 type: "Volunteer"
 startDate: "2020-01-01"
 endDate: "2023-12-31"
 location: "Kenya"
-description: "Financial stewardship and administrative support involving financial records, reporting, budgeting-related activities, and organizational financial coordination."
+description: >-
+  Financial stewardship and administrative support involving financial records, reporting, budgeting-related activities, and organizational financial coordination.
+
+seoDescription: "Financial stewardship and administrative support involving financial records, reporting, budgeting, and organizational financial coordination."
 responsibilities:
   - "Financial record management"
   - "Treasury responsibilities"

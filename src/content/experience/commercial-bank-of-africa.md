@@ -1,5 +1,6 @@
 ---
 organization: "Commercial Bank of Africa"
+seoTitle: "Commercial Bank of Africa — Sales"
 role: "Sales Staff"
 type: "Employment"
 startDate: null

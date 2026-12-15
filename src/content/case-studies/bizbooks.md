@@ -2,6 +2,8 @@
 title: "BizBooks: Building a Small-Business Bookkeeping Platform"
 slug: "bizbooks"
 summary: "A case study in designing a practical bookkeeping application for small businesses, combining financial workflows, structured data, user-facing software, and multi-platform deployment considerations."
+seoTitle: "BizBooks Case Study"
+seoDescription: "A case study of BizBooks, a practical bookkeeping application combining financial workflows, structured data, software development, and deployment planning."
 project: "BizBooks"
 context: "Small businesses need practical bookkeeping tools that make it easier to record transactions, organize financial information, and understand business performance without requiring complex accounting software."
 problem: "The challenge was to design a bookkeeping application that could present core accounting workflows in a simple, accessible interface while remaining structured enough to support reliable financial records and future expansion."

@@ -6,6 +6,7 @@ startDate: null
 endDate: null
 location: "Kenya"
 description: "Actuarial internship experience within a financial cooperative environment, providing exposure to financial analysis, actuarial concepts, and structured financial data."
+seoDescription: "Actuarial internship in a financial cooperative environment, with exposure to financial analysis, actuarial concepts, and structured financial data."
 responsibilities:
   - "Actuarial support"
   - "Financial data work"

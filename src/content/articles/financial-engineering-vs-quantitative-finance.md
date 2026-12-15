@@ -1,5 +1,7 @@
 ---
 title: "Financial Engineering vs Quantitative Finance: What Is the Difference?"
+seoTitle: "Financial Engineering vs Quant"
+seoDescription: "A practical comparison of financial engineering and quantitative finance, covering foundations, applications, modelling, and professional skills."
 slug: "financial-engineering-vs-quantitative-finance"
 description: "A practical comparison of financial engineering and quantitative finance, including their shared foundations, differences, applications, modelling approaches, and professional skills."
 publishedDate: 2026-12-15

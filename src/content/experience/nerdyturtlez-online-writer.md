@@ -1,5 +1,6 @@
 ---
 organization: "NerdyTurtlez"
+seoTitle: "Academic Writer — NerdyTurtlez"
 role: "Online Academic Writer"
 type: "Freelance"
 startDate: "2017-01-01"

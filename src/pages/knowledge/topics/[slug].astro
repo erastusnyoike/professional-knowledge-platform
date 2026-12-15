@@ -117,8 +117,8 @@ const topicBreadcrumbs = breadcrumbList([
 ---
 
 <SiteLayout
-  title={topic.data.name}
-  description={topic.data.description}
+  title={topic.data.name + " Topic"}
+  description={topic.data.seoDescription ?? topic.data.description}
 >
   <script
     type="application/ld+json"

@@ -1,5 +1,7 @@
 ---
 name: "Certified Investment and Financial Analyst 1"
+seoTitle: "CIFA 1 — Investment & Finance"
+seoDescription: "CIFA 1 certification covering financial accounting, financial mathematics, taxation, economics, and financial institutions and markets."
 issuer: "KASNEB"
 date: 2012-01-01
 credential: "CIFA 1, Part 1"

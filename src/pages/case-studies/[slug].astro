@@ -155,8 +155,8 @@ const caseStudyBreadcrumbs = breadcrumbList([
 <script type="application/ld+json" set:html={jsonLd(caseStudyStructuredData)} />
 <script type="application/ld+json" set:html={jsonLd(caseStudyBreadcrumbs)} />
 <SiteLayout
-  title={caseStudy.data.title}
-  description={caseStudy.data.summary}
+  title={caseStudy.data.seoTitle ?? caseStudy.data.title}
+  description={caseStudy.data.seoDescription ?? caseStudy.data.summary}
 >
   <article class="case-study">
     <header class="case-study-header">

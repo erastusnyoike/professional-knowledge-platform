@@ -1,5 +1,6 @@
 ---
 name: "Applied Data Science Lab"
+seoDescription: "WorldQuant University badge covering Python, SQL, APIs, ETL, machine learning, and data visualization."
 issuer: "WorldQuant University"
 credential: "Applied Data Science Lab Badge"
 skills:

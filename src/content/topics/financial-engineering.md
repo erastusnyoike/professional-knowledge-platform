@@ -2,6 +2,7 @@
 name: "Financial Engineering"
 slug: "financial-engineering"
 description: "Financial engineering combines quantitative methods, financial theory, mathematical modelling, statistics, and computational techniques to solve financial problems."
+seoDescription: "Financial engineering combines quantitative methods, financial theory, modelling, statistics, and computation to solve financial problems."
 category: "Financial Engineering"
 featured: true
 ---

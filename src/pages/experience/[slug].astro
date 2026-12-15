@@ -48,6 +48,7 @@ const relatedProjects = item.data.projects
   .filter(Boolean);
 
 const title = item.data.role + " — " + item.data.organization;
+const seoTitle = item.data.seoTitle ?? title;
 
 const experiencePath = "/experience/" + item.id + "/";
 
@@ -74,8 +75,8 @@ const experienceBreadcrumbs = breadcrumbList([
 ---
 
 <SiteLayout
-  title={title}
-  description={item.data.description}
+  title={seoTitle}
+  description={item.data.seoDescription ?? item.data.description}
 >
   <script
     type="application/ld+json"

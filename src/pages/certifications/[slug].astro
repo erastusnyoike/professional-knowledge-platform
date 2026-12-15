@@ -16,8 +16,8 @@ const { Content } = await render(item);
 ---
 
 <SiteLayout
-  title={item.data.name}
-  description={item.data.name + " — " + item.data.issuer}
+  title={item.data.seoTitle ?? item.data.name}
+  description={item.data.seoDescription ?? (item.data.name + " — " + item.data.issuer)}
 >
   <article class="section">
     <div class="container">

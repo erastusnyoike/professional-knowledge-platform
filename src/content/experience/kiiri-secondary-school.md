@@ -1,11 +1,15 @@
 ---
 organization: "Kiiri Secondary School"
+seoTitle: "Teacher & Dean — Kiiri School"
 role: "Teacher of Mathematics and Business Studies / Dean of Studies"
 type: "Employment"
 startDate: null
 endDate: null
 location: "Kenya"
-description: "Teaching and academic administration involving Mathematics, Business Studies, student performance analysis, academic planning, and coordination of learning activities."
+description: >-
+  Teaching and academic administration involving Mathematics, Business Studies, student performance analysis, academic planning, and coordination of learning activities.
+
+seoDescription: "Teaching and academic administration involving Mathematics, Business Studies, student performance analysis, academic planning, and learning coordination."
 responsibilities:
   - "Teaching Mathematics"
   - "Teaching Business Studies"

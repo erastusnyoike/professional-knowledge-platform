@@ -130,8 +130,8 @@ const articleBreadcrumbs = breadcrumbList([
 ---
 
 <SiteLayout
-  title={article.data.title}
-  description={article.data.description}
+  title={article.data.seoTitle ?? article.data.title}
+  description={article.data.seoDescription ?? article.data.description}
 >
   <article class="article-page">
 
