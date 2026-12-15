@@ -1,4 +1,4 @@
-﻿User-agent: *
+User-agent: *
 Allow: /
 
-Sitemap: https://professional-knowledge-platform.pages.dev/sitemap-index.xml
+Sitemap: https://professional-knowledge-platform.actuarynyoike.workers.dev/sitemap-index.xml
