@@ -103,7 +103,7 @@ function normalizeUrl(value) {
 }
 
 function getHead(html) {
-  const match = html.match(/<head\\b[^>]*>([\\s\\S]*?)<\\/head>/i);
+  const match = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
   return match ? match[1] : null;
 }
 
@@ -115,7 +115,7 @@ function getMetaContent(head, selector) {
 function validateJsonLd(head, route) {
   const scripts = [
     ...head.matchAll(
-      /<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi,
+      /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
     ),
   ];
 
@@ -183,8 +183,8 @@ async function waitForProduction(localHomepage) {
         html.includes("<title") &&
         html.includes("Professional Knowledge")
       ) {
-        const localTitle = localHead.match(/<title>([\\s\\S]*?)<\\/title>/i)?.[1] || "";
-        const remoteTitle = html.match(/<title>([\\s\\S]*?)<\\/title>/i)?.[1] || "";
+        const localTitle = localHead.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "";
+        const remoteTitle = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "";
 
         if (localTitle === remoteTitle) {
           pass("Production is serving the current build fingerprint.");
@@ -221,7 +221,7 @@ try {
     "git",
     ["ls-remote", "origin", "refs/heads/main"],
     { cwd: root, encoding: "utf8" },
-  ).split("\\t")[0].trim();
+  ).split("\t")[0].trim();
 
   const workingTree = execFileSync("git", ["status", "--porcelain"], {
     cwd: root,
@@ -307,19 +307,19 @@ for (const [route, html] of productionHtml) {
     continue;
   }
 
-  if (/<script\\b[^>]*type=["']application\\/ld\\+json["']/i.test(
+  if (/<script\b[^>]*type=["']application\/ld\+json["']/i.test(
     html.replace(head, ""),
   )) {
     fail(`${route}: JSON-LD exists outside <head>`);
   }
 
-  if (!/<link\\b[^>]*rel=["'][^"']*icon/i.test(head)) {
+  if (!/<link\b[^>]*rel=["'][^"']*icon/i.test(head)) {
     fail(`${route}: favicon link missing`);
   }
 
   const canonical = getMetaContent(
     head,
-    /<link\\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i,
+    /<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i,
   );
 
   if (!canonical) {
@@ -330,17 +330,17 @@ for (const [route, html] of productionHtml) {
 
   const ogTitle = getMetaContent(
     head,
-    /<meta\\b[^>]*property=["']og:title["'][^>]*content=["']([^"']+)["']/i,
+    /<meta\b[^>]*property=["']og:title["'][^>]*content=["']([^"']+)["']/i,
   );
 
   const ogDescription = getMetaContent(
     head,
-    /<meta\\b[^>]*property=["']og:description["'][^>]*content=["']([^"']+)["']/i,
+    /<meta\b[^>]*property=["']og:description["'][^>]*content=["']([^"']+)["']/i,
   );
 
   const ogType = getMetaContent(
     head,
-    /<meta\\b[^>]*property=["']og:type["'][^>]*content=["']([^"']+)["']/i,
+    /<meta\b[^>]*property=["']og:type["'][^>]*content=["']([^"']+)["']/i,
   );
 
   if (!ogTitle || !ogDescription || !ogType) {
@@ -355,9 +355,9 @@ for (const [route, html] of productionHtml) {
     fail(`${route}: non-article page must use og:type=website`);
   }
 
-  const title = head.match(/<title>([\\s\\S]*?)<\\/title>/i)?.[1] || "";
+  const title = head.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "";
 
-  if (/\\|\\s*Professional Knowledge Platform\\s*\\|/i.test(title)) {
+  if (/\|\s*Professional Knowledge Platform\s*\|/i.test(title)) {
     fail(`${route}: duplicated title brand suffix`);
   }
 
