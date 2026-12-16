@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import KnowledgeRelationships from "../../components/KnowledgeRelationships.astro";
 import {
   breadcrumbList,
   entityId,
@@ -23,6 +24,9 @@ const { Content } = await render(item);
 const expertiseCollection = await getCollection("expertise");
 const technologiesCollection = await getCollection("technologies");
 const projectsCollection = await getCollection("projects");
+const caseStudiesCollection = await getCollection("caseStudies");
+const certificationsCollection = await getCollection("certifications");
+const articlesCollection = await getCollection("articles");
 
 const expertiseByTitle = new Map(
   expertiseCollection.map((entry) => [entry.data.title.toLowerCase(), entry])
@@ -36,22 +40,126 @@ const projectBySlug = new Map(
   projectsCollection.map((entry) => [entry.data.slug.toLowerCase(), entry])
 );
 
-const relatedExpertise = item.data.expertise
+const declaredExpertiseNames = new Set(
+  item.data.expertise.map((name) => name.toLowerCase())
+);
+const declaredTechnologyNames = new Set(
+  item.data.technologies.map((name) => name.toLowerCase())
+);
+const declaredProjectSlugs = new Set(
+  item.data.projects.map((slug) => slug.toLowerCase())
+);
+
+const relatedExpertiseEntries = item.data.expertise
   .map((name) => expertiseByTitle.get(name.toLowerCase()))
   .filter(Boolean);
 
-const relatedTechnologies = item.data.technologies
+const relatedTechnologyEntries = item.data.technologies
   .map((name) => technologyByName.get(name.toLowerCase()))
   .filter(Boolean);
 
-const relatedProjects = item.data.projects
+const relatedProjectEntries = item.data.projects
   .map((slug) => projectBySlug.get(slug.toLowerCase()))
   .filter(Boolean);
+
+const relatedExpertise = relatedExpertiseEntries.map((entry) => ({
+  label: entry.data.title,
+  href: "/expertise/" + entry.data.slug + "/",
+  description: entry.data.summary,
+}));
+
+const relatedTechnologies = relatedTechnologyEntries.map((entry) => ({
+  label: entry.data.name,
+  href: "/technologies/" + entry.data.slug + "/",
+  description: entry.data.description,
+}));
+
+const relatedProjects = relatedProjectEntries.map((entry) => ({
+  label: entry.data.title,
+  href: "/projects/" + entry.data.slug + "/",
+  description: entry.data.summary,
+}));
+
+const relatedCaseStudies = caseStudiesCollection
+  .filter((entry) => {
+    const matchesProject = entry.data.relatedProjects.some((slug) =>
+      declaredProjectSlugs.has(slug.toLowerCase())
+    );
+    const matchesExpertise = entry.data.expertise.some((name) =>
+      declaredExpertiseNames.has(name.toLowerCase())
+    );
+    const matchesTechnology = entry.data.technologies.some((name) =>
+      declaredTechnologyNames.has(name.toLowerCase())
+    );
+
+    return matchesProject || matchesExpertise || matchesTechnology;
+  })
+  .map((entry) => ({
+    label: entry.data.title,
+    href: "/case-studies/" + entry.data.slug + "/",
+    description: entry.data.summary,
+  }));
+
+const relatedCertifications = certificationsCollection
+  .filter((entry) => {
+    const matchesProject = entry.data.projects.some((slug) =>
+      declaredProjectSlugs.has(slug.toLowerCase())
+    );
+    const matchesExpertise = entry.data.expertise.some((name) =>
+      declaredExpertiseNames.has(name.toLowerCase())
+    );
+    const matchesTechnology = entry.data.technologies.some((name) =>
+      declaredTechnologyNames.has(name.toLowerCase())
+    );
+
+    return matchesProject || matchesExpertise || matchesTechnology;
+  })
+  .map((entry) => ({
+    label: entry.data.name,
+    href: "/certifications/" + entry.id + "/",
+    description: entry.data.seoDescription ?? `${entry.data.name} — ${entry.data.issuer}`,
+  }));
+
+const relatedKnowledge = articlesCollection
+  .filter((entry) => {
+    const matchesProject = entry.data.relatedProjects.some((slug) =>
+      declaredProjectSlugs.has(slug.toLowerCase())
+    );
+    const matchesExpertise = entry.data.expertise.some((name) =>
+      declaredExpertiseNames.has(name.toLowerCase())
+    );
+    const matchesTechnology = entry.data.technologies.some((name) =>
+      declaredTechnologyNames.has(name.toLowerCase())
+    );
+
+    return matchesProject || matchesExpertise || matchesTechnology;
+  })
+  .sort(
+    (a, b) =>
+      b.data.publishedDate.getTime() - a.data.publishedDate.getTime()
+  )
+  .map((entry) => ({
+    label: entry.data.title,
+    href: "/knowledge/" + entry.id + "/",
+    description: entry.data.description,
+  }));
 
 const title = item.data.role + " — " + item.data.organization;
 const seoTitle = item.data.seoTitle ?? title;
 
 const experiencePath = "/experience/" + item.id + "/";
+
+const subjectOfIds = [
+  ...relatedProjectEntries.map((entry) =>
+    entityId("/projects/" + entry.data.slug + "/", "project")
+  ),
+  ...relatedCaseStudies.map((entry) =>
+    entityId(entry.href, "case-study")
+  ),
+  ...relatedCertifications.map((entry) =>
+    entityId(entry.href, "credential")
+  ),
+];
 
 const experienceStructuredData = organizationRole(
   item.data.role,
@@ -66,6 +174,7 @@ const experienceStructuredData = organizationRole(
     ? item.data.endDate.toISOString().slice(0, 10)
     : undefined,
   item.data.location,
+  { subjectOfIds },
 );
 
 const experienceBreadcrumbs = breadcrumbList([
@@ -140,49 +249,14 @@ const experienceWebPage = webPage(
         </section>
       )}
 
-      {relatedExpertise.length > 0 && (
-        <section class="detail">
-          <h2>Related Expertise</h2>
-
-          <div class="links">
-            {relatedExpertise.map((entry) => (
-              <a class="link-card" href={"/expertise/" + entry.data.slug + "/"}>
-                <strong>{entry.data.title}</strong>
-                <span>{entry.data.summary}</span>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {relatedTechnologies.length > 0 && (
-        <section class="detail">
-          <h2>Related Technologies</h2>
-
-          <div class="tags">
-            {relatedTechnologies.map((entry) => (
-              <a class="tag-link" href={"/technologies/" + entry.data.slug + "/"}>
-                {entry.data.name}
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {relatedProjects.length > 0 && (
-        <section class="detail">
-          <h2>Related Projects</h2>
-
-          <div class="links">
-            {relatedProjects.map((entry) => (
-              <a class="link-card" href={"/projects/" + entry.data.slug + "/"}>
-                <strong>{entry.data.title}</strong>
-                <span>{entry.data.summary}</span>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
+      <KnowledgeRelationships
+        expertise={relatedExpertise}
+        technologies={relatedTechnologies}
+        projects={relatedProjects}
+        caseStudies={relatedCaseStudies}
+        certifications={relatedCertifications}
+        knowledge={relatedKnowledge}
+      />
     </div>
   </article>
 </SiteLayout>
@@ -268,50 +342,11 @@ const experienceWebPage = webPage(
     gap: 10px;
   }
 
-  .tags span,
-  .tag-link {
+  .tags span {
     padding: 7px 12px;
     border-radius: 999px;
     background: #f1f5f9;
     color: #334155;
     font-size: 0.9rem;
-  }
-
-  .tag-link {
-    display: inline-block;
-    text-decoration: none;
-  }
-
-  .tag-link:hover {
-    text-decoration: underline;
-  }
-
-  .links {
-    display: grid;
-    gap: 14px;
-  }
-
-  .link-card {
-    display: block;
-    padding: 18px;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .link-card:hover {
-    border-color: #cbd5e1;
-  }
-
-  .link-card strong {
-    display: block;
-    margin-bottom: 6px;
-  }
-
-  .link-card span {
-    display: block;
-    color: #64748b;
-    line-height: 1.6;
   }
 </style>

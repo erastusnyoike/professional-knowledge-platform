@@ -11,6 +11,8 @@ interface Props {
   projects?: RelationshipItem[];
   experience?: RelationshipItem[];
   caseStudies?: RelationshipItem[];
+  certifications?: RelationshipItem[];
+  topics?: RelationshipItem[];
   knowledge?: RelationshipItem[];
 }
 
@@ -20,6 +22,8 @@ const {
   projects = [],
   experience = [],
   caseStudies = [],
+  certifications = [],
+  topics = [],
   knowledge = [],
 } = Astro.props;
 ---
@@ -101,6 +105,39 @@ const {
           <a class="relationship-card" href={item.href}>
             <strong>{item.label}</strong>
             {item.description && <span>{item.description}</span>}
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+{
+  certifications.length > 0 && (
+    <section class="relationship-section">
+      <h2>Related Certifications</h2>
+
+      <div class="relationship-grid">
+        {certifications.map((item) => (
+          <a class="relationship-card" href={item.href}>
+            <strong>{item.label}</strong>
+            {item.description && <span>{item.description}</span>}
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+{
+  topics.length > 0 && (
+    <section class="relationship-section">
+      <h2>Related Topics</h2>
+
+      <div class="tags">
+        {topics.map((item) => (
+          <a class="tag-link" href={item.href}>
+            {item.label}
           </a>
         ))}
       </div>

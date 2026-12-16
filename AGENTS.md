@@ -15,7 +15,7 @@ It is **not** a personal portfolio, résumé website, personal homepage, or pers
 - **Layout & SEO:** `src/layouts/SiteLayout.astro` and `src/lib/structured-data.ts`
 - **Relationship Rendering:** `src/components/KnowledgeRelationships.astro`
 - **Search Index & UI:** `src/pages/search-index.json.ts` and `src/pages/search/index.astro`
-- **Deployment Target:** Cloudflare Workers static assets (`wrangler.jsonc`, `public/_headers`, `public/robots.txt`)
+- **Deployment Target:** Cloudflare Workers static assets (`wrangler.jsonc`, `public/_headers`, `src/pages/robots.txt.ts`)
 - **CI Validation:** `.github/workflows/validate.yml`
 - **AI Governance:** `docs/ai-change-proposal-contract.md`, `schemas/ai-change-proposal.schema.json`, `scripts/validate-ai-proposal.mjs`
 
@@ -47,7 +47,7 @@ Authoritative schemas are defined in `src/content.config.ts`. Required-field rul
 7. **`experience`** (`src/content/experience/*.md`) — Formal organizational roles, responsibilities, and applied professional records.
    - **Schema fields:** `organization` (string, req), `role` (string, req), `type` (string, req), `seoTitle` (string, opt), `seoDescription` (string, opt), `startDate` (date, opt), `endDate` (date, opt), `location` (string, opt), `description` (string, req), `responsibilities` (string[], default `[]`), `skills` (string[], default `[]`), `expertise` (string[], default `[]`), `technologies` (string[], default `[]`), `projects` (string[], default `[]`).
 8. **`certifications`** (`src/content/certifications/*.md`) — Verified credentials and academic/professional qualifications.
-   - **Schema fields:** `name` (string, req), `issuer` (string, req), `seoTitle` (string, opt), `seoDescription` (string, opt), `date` (date, opt), `credential` (string, opt), `skills` (string[], default `[]`), `verificationUrl` (string, opt).
+   - **Schema fields:** `name` (string, req), `issuer` (string, req), `seoTitle` (string, opt), `seoDescription` (string, opt), `date` (date, opt), `credential` (string, opt), `skills` (string[], default `[]`), `expertise` (string[], default `[]`), `technologies` (string[], default `[]`), `projects` (string[], default `[]`), `topics` (string[], default `[]`), `verificationUrl` (string, opt).
 
 > **RESTRICTED COLLECTION POLICY:** `experience` and `certifications` MUST NOT be created, edited, or deleted by an AI agent unless the human owner explicitly authorizes the operation.
 
@@ -74,24 +74,28 @@ Existing relationship identifiers across collections are intentionally heterogen
   - `expertise.technologies`
   - `case-studies.technologies`
   - `experience.technologies`
+  - `certifications.technologies`
 - **Expertise `title`** (`expertise.data.title`, e.g., `"Financial Engineering"`, `"Data Analytics"`):
   - `articles.expertise`
   - `projects.expertise`
   - `technologies.expertise`
   - `case-studies.expertise`
   - `experience.expertise`
+  - `certifications.expertise`
 - **Project `slug`** (`projects.data.slug`, e.g., `"bizbooks"`, `"mt5-quantitative-trading-research"`):
   - `articles.relatedProjects`
   - `expertise.projects`
   - `technologies.projects`
   - `case-studies.relatedProjects`
   - `experience.projects`
+  - `certifications.projects`
 - **Project `title`** (`projects.data.title`, e.g., `"BizBooks"`):
   - `case-studies.project` (scalar string)
 - **Case-Study `slug`** (`caseStudies.data.slug`, e.g., `"bizbooks"`):
   - `articles.relatedCaseStudies`
 - **Topic `name`** (`topics.data.name`, e.g., `"Quantitative Finance"`, `"Data-Driven Finance"`):
   - `articles.topics`
+  - `certifications.topics`
 
 ### Reciprocal Maintenance
 

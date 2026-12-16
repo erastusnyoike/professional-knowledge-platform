@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import KnowledgeRelationships from "../../components/KnowledgeRelationships.astro";
 import {
   breadcrumbList,
   educationalOccupationalCredential,
@@ -19,10 +20,174 @@ export async function getStaticPaths() {
 
 const { item } = Astro.props;
 
-const certificationPath = `/certifications/${item.id}/`;
+const expertiseCollection = await getCollection("expertise");
+const technologiesCollection = await getCollection("technologies");
+const projectsCollection = await getCollection("projects");
+const topicsCollection = await getCollection("topics");
+const experienceCollection = await getCollection("experience");
+const caseStudiesCollection = await getCollection("caseStudies");
+const articlesCollection = await getCollection("articles");
 
+const expertiseByTitle = new Map(
+  expertiseCollection.map((entry) => [entry.data.title.toLowerCase(), entry])
+);
+const technologyByName = new Map(
+  technologiesCollection.map((entry) => [entry.data.name.toLowerCase(), entry])
+);
+const projectBySlug = new Map(
+  projectsCollection.map((entry) => [entry.data.slug.toLowerCase(), entry])
+);
+const topicByName = new Map(
+  topicsCollection.map((entry) => [entry.data.name.toLowerCase(), entry])
+);
+
+const declaredExpertiseNames = new Set(
+  item.data.expertise.map((name) => name.toLowerCase())
+);
+const declaredTechnologyNames = new Set(
+  item.data.technologies.map((name) => name.toLowerCase())
+);
+const declaredProjectSlugs = new Set(
+  item.data.projects.map((slug) => slug.toLowerCase())
+);
+const declaredTopicNames = new Set(
+  item.data.topics.map((name) => name.toLowerCase())
+);
+
+const relatedExpertiseEntries = item.data.expertise
+  .map((name) => expertiseByTitle.get(name.toLowerCase()))
+  .filter(Boolean);
+
+const relatedTechnologyEntries = item.data.technologies
+  .map((name) => technologyByName.get(name.toLowerCase()))
+  .filter(Boolean);
+
+const relatedProjectEntries = item.data.projects
+  .map((slug) => projectBySlug.get(slug.toLowerCase()))
+  .filter(Boolean);
+
+const relatedTopicEntries = item.data.topics
+  .map((name) => topicByName.get(name.toLowerCase()))
+  .filter(Boolean);
+
+const relatedExpertise = relatedExpertiseEntries.map((entry) => ({
+  label: entry.data.title,
+  href: "/expertise/" + entry.data.slug + "/",
+  description: entry.data.summary,
+}));
+
+const relatedTechnologies = relatedTechnologyEntries.map((entry) => ({
+  label: entry.data.name,
+  href: "/technologies/" + entry.data.slug + "/",
+  description: entry.data.description,
+}));
+
+const relatedProjects = relatedProjectEntries.map((entry) => ({
+  label: entry.data.title,
+  href: "/projects/" + entry.data.slug + "/",
+  description: entry.data.summary,
+}));
+
+const relatedTopics = relatedTopicEntries.map((entry) => ({
+  label: entry.data.name,
+  href: "/knowledge/topics/" + entry.data.slug + "/",
+  description: entry.data.description,
+}));
+
+const relatedExperience = experienceCollection
+  .filter((entry) => {
+    const matchesProject = entry.data.projects.some((slug) =>
+      declaredProjectSlugs.has(slug.toLowerCase())
+    );
+    const matchesExpertise = entry.data.expertise.some((name) =>
+      declaredExpertiseNames.has(name.toLowerCase())
+    );
+    const matchesTechnology = entry.data.technologies.some((name) =>
+      declaredTechnologyNames.has(name.toLowerCase())
+    );
+
+    return matchesProject || matchesExpertise || matchesTechnology;
+  })
+  .map((entry) => ({
+    label: entry.data.role + " — " + entry.data.organization,
+    href: "/experience/" + entry.id + "/",
+    description: entry.data.description,
+  }));
+
+const relatedCaseStudies = caseStudiesCollection
+  .filter((entry) => {
+    const matchesProject = entry.data.relatedProjects.some((slug) =>
+      declaredProjectSlugs.has(slug.toLowerCase())
+    );
+    const matchesExpertise = entry.data.expertise.some((name) =>
+      declaredExpertiseNames.has(name.toLowerCase())
+    );
+    const matchesTechnology = entry.data.technologies.some((name) =>
+      declaredTechnologyNames.has(name.toLowerCase())
+    );
+
+    return matchesProject || matchesExpertise || matchesTechnology;
+  })
+  .map((entry) => ({
+    label: entry.data.title,
+    href: "/case-studies/" + entry.data.slug + "/",
+    description: entry.data.summary,
+  }));
+
+const relatedKnowledge = articlesCollection
+  .filter((entry) => {
+    const matchesTopic = entry.data.topics.some((name) =>
+      declaredTopicNames.has(name.toLowerCase())
+    );
+    const matchesProject = entry.data.relatedProjects.some((slug) =>
+      declaredProjectSlugs.has(slug.toLowerCase())
+    );
+    const matchesExpertise = entry.data.expertise.some((name) =>
+      declaredExpertiseNames.has(name.toLowerCase())
+    );
+    const matchesTechnology = entry.data.technologies.some((name) =>
+      declaredTechnologyNames.has(name.toLowerCase())
+    );
+
+    return (
+      matchesTopic || matchesProject || matchesExpertise || matchesTechnology
+    );
+  })
+  .sort(
+    (a, b) =>
+      b.data.publishedDate.getTime() - a.data.publishedDate.getTime()
+  )
+  .map((entry) => ({
+    label: entry.data.title,
+    href: "/knowledge/" + entry.id + "/",
+    description: entry.data.description,
+  }));
+
+const certificationPath = `/certifications/${item.id}/`;
+const seoTitle = item.data.seoTitle ?? item.data.name;
 const certificationDescription =
   item.data.seoDescription ?? `${item.data.name} — ${item.data.issuer}`;
+
+const aboutIds = [
+  ...relatedExpertiseEntries.map((entry) =>
+    entityId("/expertise/" + entry.data.slug + "/", "expertise")
+  ),
+  ...relatedTechnologyEntries.map((entry) =>
+    entityId("/technologies/" + entry.data.slug + "/", "technology")
+  ),
+  ...relatedTopicEntries.map((entry) =>
+    entityId("/knowledge/topics/" + entry.data.slug + "/", "topic")
+  ),
+];
+
+const keywords = [
+  ...new Set([
+    ...item.data.skills,
+    ...item.data.topics,
+    ...item.data.expertise,
+    ...item.data.technologies,
+  ]),
+];
 
 const certificationStructuredData = educationalOccupationalCredential(
   item.data.name,
@@ -31,10 +196,17 @@ const certificationStructuredData = educationalOccupationalCredential(
   item.data.credential ?? "Certification",
   item.data.issuer,
   item.data.verificationUrl,
+  {
+    datePublished: item.data.date
+      ? item.data.date.toISOString().slice(0, 10)
+      : undefined,
+    keywords,
+    aboutIds,
+  },
 );
 
 const certificationWebPage = webPage(
-  item.data.name,
+  seoTitle,
   certificationDescription,
   certificationPath,
   entityId(certificationPath, "credential"),
@@ -50,7 +222,7 @@ const { Content } = await render(item);
 ---
 
 <SiteLayout
-  title={item.data.seoTitle ?? item.data.name}
+  title={seoTitle}
   description={certificationDescription}
   structuredData={[
     certificationStructuredData,
@@ -110,6 +282,16 @@ const { Content } = await render(item);
           </a>
         </p>
       )}
+
+      <KnowledgeRelationships
+        expertise={relatedExpertise}
+        technologies={relatedTechnologies}
+        topics={relatedTopics}
+        projects={relatedProjects}
+        experience={relatedExperience}
+        caseStudies={relatedCaseStudies}
+        knowledge={relatedKnowledge}
+      />
     </div>
   </article>
 </SiteLayout>

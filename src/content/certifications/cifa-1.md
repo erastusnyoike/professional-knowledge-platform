@@ -11,6 +11,13 @@ skills:
   - "Taxation Theory"
   - "Economics"
   - "Financial Institutions and Markets"
+expertise:
+  - "Financial Engineering"
+technologies: []
+projects: []
+topics:
+  - "Financial Engineering"
+  - "Quantitative Finance"
 ---
 
 Certified Investment and Financial Analyst 1 studies covering foundational accounting, financial mathematics, taxation, economics, and financial markets.

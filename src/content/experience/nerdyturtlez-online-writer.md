@@ -17,7 +17,8 @@ skills:
   - "Quantitative Analysis"
   - "Academic Writing"
   - "Problem Solving"
-expertise: []
+expertise:
+  - "Knowledge Engineering"
 technologies: []
 projects: []
 ---

@@ -20,6 +20,8 @@ export const GET: APIRoute = async () => {
     expertise,
     technologies,
     caseStudies,
+    experience,
+    certifications,
   ] = await Promise.all([
     getCollection("articles"),
     getCollection("topics"),
@@ -27,6 +29,8 @@ export const GET: APIRoute = async () => {
     getCollection("expertise"),
     getCollection("technologies"),
     getCollection("caseStudies"),
+    getCollection("experience"),
+    getCollection("certifications"),
   ]);
 
   const records: SearchRecord[] = [
@@ -104,6 +108,39 @@ export const GET: APIRoute = async () => {
         ...caseStudy.data.technologies,
         ...caseStudy.data.expertise,
         ...caseStudy.data.relatedProjects,
+      ]),
+    })),
+
+    ...experience.map((item) => ({
+      type: "Experience",
+      title: `${item.data.role} — ${item.data.organization}`,
+      description: item.data.seoDescription ?? item.data.description,
+      url: "/experience/" + item.id + "/",
+      keywords: unique([
+        item.data.type,
+        item.data.organization,
+        ...(item.data.location ? [item.data.location] : []),
+        ...item.data.skills,
+        ...item.data.expertise,
+        ...item.data.technologies,
+        ...item.data.projects,
+      ]),
+    })),
+
+    ...certifications.map((item) => ({
+      type: "Certification",
+      title: item.data.name,
+      description:
+        item.data.seoDescription ?? `${item.data.name} — ${item.data.issuer}`,
+      url: "/certifications/" + item.id + "/",
+      keywords: unique([
+        item.data.issuer,
+        ...(item.data.credential ? [item.data.credential] : []),
+        ...item.data.skills,
+        ...item.data.expertise,
+        ...item.data.technologies,
+        ...item.data.projects,
+        ...item.data.topics,
       ]),
     })),
   ];

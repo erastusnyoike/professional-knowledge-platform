@@ -7,6 +7,7 @@ const root = process.cwd();
 const collectionDirectories = {
   articles: "articles",
   caseStudies: "case-studies",
+  certifications: "certifications",
   expertise: "expertise",
   experience: "experience",
   projects: "projects",
@@ -102,12 +103,28 @@ function checkArrayReferences(
   for (const item of collections[sourceCollection]) {
     const source = item.data[sourceField];
 
+    if (source === undefined || source === null) {
+      continue;
+    }
+
     if (!Array.isArray(source)) {
+      fail(
+        `${path.relative(root, item.filePath)} -> ${sourceField}: ` +
+        `expected an array referencing ${targetCollection}.${targetField}`
+      );
       continue;
     }
 
     for (const reference of source) {
-      const key = String(reference).toLowerCase();
+      if (typeof reference !== "string" || !reference.trim()) {
+        fail(
+          `${path.relative(root, item.filePath)} -> ${sourceField}: ` +
+          `contains empty or non-string reference`
+        );
+        continue;
+      }
+
+      const key = reference.trim().toLowerCase();
 
       if (!validValues.has(key)) {
         fail(
@@ -134,7 +151,15 @@ function checkScalarReferences(
       continue;
     }
 
-    const key = String(source).toLowerCase();
+    if (typeof source !== "string") {
+      fail(
+        `${path.relative(root, item.filePath)} -> ${sourceField}: ` +
+        `expected a string referencing ${targetCollection}.${targetField}`
+      );
+      continue;
+    }
+
+    const key = source.trim().toLowerCase();
 
     if (!validValues.has(key)) {
       fail(
@@ -310,6 +335,40 @@ checkArrayReferences(
   "slug",
 );
 
+/*
+ * Certifications
+ *
+ * Certification records connect credentials to
+ * expertise, technologies, projects, and topics.
+ */
+checkArrayReferences(
+  "certifications",
+  "expertise",
+  "expertise",
+  "title",
+);
+
+checkArrayReferences(
+  "certifications",
+  "technologies",
+  "technologies",
+  "name",
+);
+
+checkArrayReferences(
+  "certifications",
+  "projects",
+  "projects",
+  "slug",
+);
+
+checkArrayReferences(
+  "certifications",
+  "topics",
+  "topics",
+  "name",
+);
+
 function checkBidirectionalArrayRelationship(
   leftCollection,
   leftField,
@@ -473,6 +532,7 @@ console.log(`Technologies: ${collections.technologies.length}`);
 console.log(`Projects: ${collections.projects.length}`);
 console.log(`Expertise: ${collections.expertise.length}`);
 console.log(`Experience: ${collections.experience.length}`);
+console.log(`Certifications: ${collections.certifications.length}`);
 console.log(`Case Studies: ${collections.caseStudies.length}`);
 
 if (failures > 0) {

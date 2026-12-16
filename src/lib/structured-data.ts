@@ -143,8 +143,12 @@ export function organizationRole(
   startDate?: string,
   endDate?: string,
   location?: string,
+  options?: {
+    subjectOfIds?: string[];
+  },
 ): StructuredData {
   const id = entityId(path, fragment);
+  const subjectOf = options?.subjectOfIds?.filter(Boolean) ?? [];
 
   return {
     "@context": "https://schema.org",
@@ -166,6 +170,13 @@ export function organizationRole(
             "@type": "Place",
             name: location,
           },
+        }
+      : {}),
+    ...(subjectOf.length > 0
+      ? {
+          subjectOf: subjectOf.map((targetId) => ({
+            "@id": targetId,
+          })),
         }
       : {}),
     mainEntityOfPage: {
@@ -227,8 +238,15 @@ export function educationalOccupationalCredential(
   credentialCategory: string,
   recognizedBy: string,
   verificationUrl?: string,
+  options?: {
+    datePublished?: string;
+    keywords?: string[];
+    aboutIds?: string[];
+  },
 ): StructuredData {
   const id = entityId(path, "credential");
+  const keywords = options?.keywords?.filter(Boolean) ?? [];
+  const aboutIds = options?.aboutIds?.filter(Boolean) ?? [];
 
   return {
     "@context": "https://schema.org",
@@ -242,7 +260,20 @@ export function educationalOccupationalCredential(
       name: recognizedBy,
     },
     url: absoluteUrl(path),
+    ...(options?.datePublished ? { datePublished: options.datePublished } : {}),
+    ...(keywords.length > 0 ? { keywords } : {}),
+    ...(aboutIds.length > 0
+      ? {
+          about: aboutIds.map((targetId) => ({
+            "@id": targetId,
+          })),
+        }
+      : {}),
     ...(verificationUrl ? { sameAs: [verificationUrl] } : {}),
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": entityId(path, "webpage"),
+    },
   };
 }
 export function collectionPage(

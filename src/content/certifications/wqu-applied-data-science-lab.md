@@ -12,6 +12,13 @@ skills:
   - "Supervised Machine Learning"
   - "Unsupervised Machine Learning"
   - "Data Visualization"
+expertise:
+  - "Data Analytics"
+technologies:
+  - "Python"
+  - "SQL"
+projects: []
+topics: []
 ---
 
 Applied data science project work covering data acquisition, ETL, SQL and NoSQL data handling, APIs, supervised and unsupervised machine learning, and data visualization.

@@ -25,6 +25,8 @@ const articles = await getCollection("articles");
 const technologies = await getCollection("technologies");
 const { article } = Astro.props;
 const topics = await getCollection("topics");
+const experienceCollection = await getCollection("experience");
+const certificationsCollection = await getCollection("certifications");
 
 const topicByName = new Map(
   topics.map((topic) => [topic.data.name.toLowerCase(), topic.data.slug])
@@ -135,6 +137,46 @@ const articleBreadcrumbs = breadcrumbList([
   { name: "Knowledge", path: "/knowledge/" },
   { name: article.data.title, path: articlePath },
 ]);
+
+const articleExpertise = new Set(
+  article.data.expertise.map((name) => name.toLowerCase())
+);
+const articleTechnologies = new Set(
+  article.data.technologies.map((name) => name.toLowerCase())
+);
+const articleProjects = new Set(
+  article.data.relatedProjects.map((slug) => slug.toLowerCase())
+);
+const articleTopics = new Set(
+  article.data.topics.map((name) => name.toLowerCase())
+);
+
+const relatedExperience = experienceCollection.filter(
+  (entry) =>
+    entry.data.projects.some((slug) =>
+      articleProjects.has(slug.toLowerCase())
+    ) ||
+    entry.data.expertise.some((name) =>
+      articleExpertise.has(name.toLowerCase())
+    ) ||
+    entry.data.technologies.some((name) =>
+      articleTechnologies.has(name.toLowerCase())
+    )
+);
+
+const relatedCertifications = certificationsCollection.filter(
+  (entry) =>
+    entry.data.topics.some((name) => articleTopics.has(name.toLowerCase())) ||
+    entry.data.projects.some((slug) =>
+      articleProjects.has(slug.toLowerCase())
+    ) ||
+    entry.data.expertise.some((name) =>
+      articleExpertise.has(name.toLowerCase())
+    ) ||
+    entry.data.technologies.some((name) =>
+      articleTechnologies.has(name.toLowerCase())
+    )
+);
 ---
 
 <SiteLayout
@@ -401,6 +443,42 @@ const articleBreadcrumbs = breadcrumbList([
                   <li>
                     <a href={"/case-studies/" + study + "/"}>
                       {study}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          relatedExperience.length > 0 && (
+            <section>
+              <h2>Related Experience</h2>
+
+              <ul>
+                {relatedExperience.map((entry) => (
+                  <li>
+                    <a href={"/experience/" + entry.id + "/"}>
+                      {entry.data.role} — {entry.data.organization}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          relatedCertifications.length > 0 && (
+            <section>
+              <h2>Related Certifications</h2>
+
+              <ul>
+                {relatedCertifications.map((entry) => (
+                  <li>
+                    <a href={"/certifications/" + entry.id + "/"}>
+                      {entry.data.name}
                     </a>
                   </li>
                 ))}

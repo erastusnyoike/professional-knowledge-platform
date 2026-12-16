@@ -27,6 +27,8 @@ const projectsCollection = await getCollection("projects");
 const expertiseCollection = await getCollection("expertise");
 const technologiesCollection = await getCollection("technologies");
 const caseStudiesCollection = await getCollection("caseStudies");
+const experienceCollection = await getCollection("experience");
+const certificationsCollection = await getCollection("certifications");
 
 const topicName = topic.data.name.toLowerCase();
 
@@ -96,6 +98,42 @@ const relatedCaseStudies = caseStudiesCollection
     label: entry.data.title,
     href: "/case-studies/" + entry.data.slug + "/",
     description: entry.data.summary,
+  }));
+
+const relatedExperience = experienceCollection
+  .filter(
+    (entry) =>
+      entry.data.projects.some((slug) => relatedProjectSlugs.has(slug)) ||
+      entry.data.expertise.some((name) =>
+        relatedExpertiseNames.has(name.toLowerCase())
+      ) ||
+      entry.data.technologies.some((name) =>
+        relatedTechnologyNames.has(name.toLowerCase())
+      )
+  )
+  .map((entry) => ({
+    label: entry.data.role + " — " + entry.data.organization,
+    href: "/experience/" + entry.id + "/",
+    description: entry.data.description,
+  }));
+
+const relatedCertifications = certificationsCollection
+  .filter(
+    (entry) =>
+      entry.data.topics.some((name) => name.toLowerCase() === topicName) ||
+      entry.data.projects.some((slug) => relatedProjectSlugs.has(slug)) ||
+      entry.data.expertise.some((name) =>
+        relatedExpertiseNames.has(name.toLowerCase())
+      ) ||
+      entry.data.technologies.some((name) =>
+        relatedTechnologyNames.has(name.toLowerCase())
+      )
+  )
+  .map((entry) => ({
+    label: entry.data.name,
+    href: "/certifications/" + entry.id + "/",
+    description:
+      entry.data.seoDescription ?? `${entry.data.name} — ${entry.data.issuer}`,
   }));
 
 const { Content } = await render(topic);
@@ -231,6 +269,8 @@ const topicBreadcrumbs = breadcrumbList([
           expertise={relatedExpertise}
           technologies={relatedTechnologies}
           caseStudies={relatedCaseStudies}
+          experience={relatedExperience}
+          certifications={relatedCertifications}
         />
 
         <div class="sidebar-card">
@@ -251,6 +291,12 @@ const topicBreadcrumbs = breadcrumbList([
             </li>
             <li>
               <a href="/case-studies/">Case Studies</a>
+            </li>
+            <li>
+              <a href="/experience/">Experience</a>
+            </li>
+            <li>
+              <a href="/certifications/">Certifications</a>
             </li>
           </ul>
         </div>

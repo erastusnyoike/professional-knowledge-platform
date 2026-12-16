@@ -165,6 +165,20 @@ const sluggedCollections = new Set([
   "topics",
 ]);
 
+const unsluggedCollections = new Set([
+  "certifications",
+  "experience",
+]);
+
+const arrayRelationshipFields = [
+  "responsibilities",
+  "skills",
+  "expertise",
+  "technologies",
+  "projects",
+  "topics",
+];
+
 const slugRegistry = new Map();
 
 for (const collection of collections) {
@@ -185,6 +199,30 @@ for (const collection of collections) {
 
     validateRequiredFields(collection, data, filePath);
 
+    const fileId = path.basename(filePath, ".md");
+
+    if (unsluggedCollections.has(collection)) {
+      if (!/^[a-z0-9-]+$/.test(fileId)) {
+        fail(
+          `Invalid filename ID in ${collection}: file "${fileId}.md" (${path.relative(root, filePath)}) must use lowercase kebab-case matching /^[a-z0-9-]+$/.`
+        );
+      }
+
+      if (data.slug !== undefined && data.slug !== null && data.slug !== "") {
+        fail(
+          `Unexpected frontmatter.slug in un-slugged collection ${collection} (${path.relative(root, filePath)}): routes use the filename "${fileId}".`
+        );
+      }
+    }
+
+    for (const field of arrayRelationshipFields) {
+      if (data[field] !== undefined && !Array.isArray(data[field])) {
+        fail(
+          `Invalid field type in ${collection} (${path.relative(root, filePath)}): "${field}" must be an array.`
+        );
+      }
+    }
+
     if (
       sluggedCollections.has(collection) &&
       data.slug !== undefined &&
@@ -192,7 +230,6 @@ for (const collection of collections) {
       data.slug !== ""
     ) {
       const slug = String(data.slug);
-      const fileId = path.basename(filePath, ".md");
 
       if (!/^[a-z0-9-]+$/.test(slug)) {
         fail(

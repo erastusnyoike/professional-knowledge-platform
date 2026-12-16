@@ -28,6 +28,7 @@ const { Content } = await render(project);
 const expertiseCollection = await getCollection("expertise");
 const technologiesCollection = await getCollection("technologies");
 const experienceCollection = await getCollection("experience");
+const certificationsCollection = await getCollection("certifications");
 const caseStudiesCollection = await getCollection("caseStudies");
 const articlesCollection = await getCollection("articles");
 
@@ -73,6 +74,19 @@ const relatedExperience = experienceCollection
     label: entry.data.role + " — " + entry.data.organization,
     href: "/experience/" + entry.id + "/",
     description: entry.data.description,
+  }));
+
+const relatedCertifications = certificationsCollection
+  .filter((entry) =>
+    entry.data.projects.some(
+      (slug) => slug.toLowerCase() === project.data.slug.toLowerCase()
+    )
+  )
+  .map((entry) => ({
+    label: entry.data.name,
+    href: "/certifications/" + entry.id + "/",
+    description:
+      entry.data.seoDescription ?? `${entry.data.name} — ${entry.data.issuer}`,
   }));
 
 const relatedCaseStudies = caseStudiesCollection
@@ -159,6 +173,7 @@ const projectWebPage = webPage(
         technologies={relatedTechnologies}
         experience={relatedExperience}
         caseStudies={relatedCaseStudies}
+        certifications={relatedCertifications}
         knowledge={relatedKnowledge}
       />
     </div>

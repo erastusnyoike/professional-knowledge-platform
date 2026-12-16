@@ -16,7 +16,8 @@ skills:
   - "Technical Writing"
   - "Analytical Writing"
   - "Information Synthesis"
-expertise: []
+expertise:
+  - "Knowledge Engineering"
 technologies: []
 projects: []
 ---

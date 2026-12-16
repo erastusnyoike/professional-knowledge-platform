@@ -2,6 +2,11 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
+const optionalDate = z.preprocess(
+  (value) => (value === null || value === "" ? undefined : value),
+  z.coerce.date().optional()
+);
+
 const projects = defineCollection({
   loader: glob({
     base: "./src/content/projects",
@@ -21,8 +26,8 @@ const projects = defineCollection({
       "Archived",
     ]),
     featured: z.boolean().default(false),
-    startDate: z.coerce.date().optional(),
-    endDate: z.coerce.date().optional(),
+    startDate: optionalDate,
+    endDate: optionalDate,
     technologies: z.array(z.string()).default([]),
     expertise: z.array(z.string()).default([]),
     problem: z.string().optional(),
@@ -69,8 +74,8 @@ const experience = defineCollection({
     type: z.string(),
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),
-    startDate: z.coerce.date().optional(),
-    endDate: z.coerce.date().optional(),
+    startDate: optionalDate,
+    endDate: optionalDate,
     location: z.string().optional(),
     description: z.string(),
     responsibilities: z.array(z.string()).default([]),
@@ -91,9 +96,13 @@ const certifications = defineCollection({
     issuer: z.string(),
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),
-    date: z.coerce.date().optional(),
+    date: optionalDate,
     credential: z.string().optional(),
     skills: z.array(z.string()).default([]),
+    expertise: z.array(z.string()).default([]),
+    technologies: z.array(z.string()).default([]),
+    projects: z.array(z.string()).default([]),
+    topics: z.array(z.string()).default([]),
     verificationUrl: z.string().optional(),
   }),
 });
@@ -165,7 +174,7 @@ const articles = defineCollection({
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),
     publishedDate: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
+    updatedDate: optionalDate,
     category: z.string(),
     tags: z.array(z.string()).default([]),
     topics: z.array(z.string()).default([]),
