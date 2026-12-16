@@ -262,7 +262,7 @@ try {
 
 section("2. LOCAL MASTER VERIFICATION");
 
-if (!run(process.platform === "win32" ? "npm.cmd" : "npm", ["run", "verify"])) {
+if (!run(process.execPath, ["scripts/verify-site.mjs"])) {
   fail("npm run verify failed.");
   console.error("Stopping before production verification.");
   process.exit(1);
