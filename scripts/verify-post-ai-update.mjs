@@ -360,9 +360,14 @@ for (const [route, html] of productionHtml) {
     fail(`${route}: incomplete Open Graph metadata`);
   }
 
-  if (route.startsWith("/knowledge/") && route !== "/knowledge/") {
+  const isKnowledgeArticle =
+    route.startsWith("/knowledge/") &&
+    route !== "/knowledge/" &&
+    !route.startsWith("/knowledge/topics/");
+
+  if (isKnowledgeArticle) {
     if (ogType?.toLowerCase() !== "article") {
-      fail(`${route}: knowledge detail page must use og:type=article`);
+      fail(`${route}: knowledge article page must use og:type=article`);
     }
   } else if (ogType?.toLowerCase() !== "website") {
     fail(`${route}: non-article page must use og:type=website`);
