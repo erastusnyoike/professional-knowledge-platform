@@ -1,17 +1,30 @@
 ---
 import { getCollection } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import { breadcrumbList, collectionPage } from "../../lib/structured-data";
 
 const technologies = await getCollection("technologies");
 
 const sortedTechnologies = technologies.sort((a, b) =>
   a.data.name.localeCompare(b.data.name)
 );
+
+const pageTitle = "Technologies";
+const pageDescription =
+  "Technologies, software, programming languages, analytical tools, and development tools used across professional projects and applied work.";
+const pagePath = "/technologies/";
 ---
 
 <SiteLayout
-  title="Technologies"
-  description="Technologies, software, programming languages, analytical tools, and development tools used across professional projects and applied work."
+  title={pageTitle}
+  description={pageDescription}
+  structuredData={[
+    collectionPage(pageTitle, pageDescription, pagePath),
+    breadcrumbList([
+      { name: "Home", path: "/" },
+      { name: "Technologies", path: pagePath },
+    ]),
+  ]}
 >
   <section class="page-header">
     <div class="container">

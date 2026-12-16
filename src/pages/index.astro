@@ -1,6 +1,7 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { siteConfig } from "../config";
+import { organization, webPage, webSite } from "../lib/structured-data";
 
 const sections = [
   {
@@ -51,6 +52,11 @@ const sections = [
 <SiteLayout
   title={siteConfig.title}
   description={siteConfig.description}
+  structuredData={[
+    organization(),
+    webSite(),
+    webPage(siteConfig.title, siteConfig.description, "/"),
+  ]}
 >
   <section class="hero">
     <div class="hero-grid" aria-hidden="true"></div>

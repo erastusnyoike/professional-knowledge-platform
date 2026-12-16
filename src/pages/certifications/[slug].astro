@@ -2,8 +2,10 @@
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import {
+  breadcrumbList,
   educationalOccupationalCredential,
-  jsonLd,
+  entityId,
+  webPage,
 } from "../../lib/structured-data";
 
 export async function getStaticPaths() {
@@ -19,24 +21,42 @@ const { item } = Astro.props;
 
 const certificationPath = `/certifications/${item.id}/`;
 
+const certificationDescription =
+  item.data.seoDescription ?? `${item.data.name} — ${item.data.issuer}`;
+
 const certificationStructuredData = educationalOccupationalCredential(
   item.data.name,
-  item.data.seoDescription ?? `${item.data.name} — ${item.data.issuer}`,
+  certificationDescription,
   certificationPath,
   item.data.credential ?? "Certification",
   item.data.issuer,
   item.data.verificationUrl,
 );
+
+const certificationWebPage = webPage(
+  item.data.name,
+  certificationDescription,
+  certificationPath,
+  entityId(certificationPath, "credential"),
+);
+
+const certificationBreadcrumbs = breadcrumbList([
+  { name: "Home", path: "/" },
+  { name: "Certifications", path: "/certifications/" },
+  { name: item.data.name, path: certificationPath },
+]);
+
 const { Content } = await render(item);
 ---
 
-<script
-  type="application/ld+json"
-  set:html={jsonLd(certificationStructuredData)}
-/>
 <SiteLayout
   title={item.data.seoTitle ?? item.data.name}
-  description={item.data.seoDescription ?? (item.data.name + " — " + item.data.issuer)}
+  description={certificationDescription}
+  structuredData={[
+    certificationStructuredData,
+    certificationWebPage,
+    certificationBreadcrumbs,
+  ]}
 >
   <article class="section">
     <div class="container">

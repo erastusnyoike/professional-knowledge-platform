@@ -1,13 +1,25 @@
 ---
 import { getCollection } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import { breadcrumbList, collectionPage } from "../../lib/structured-data";
 
 const caseStudies = await getCollection("caseStudies");
+const pageTitle = "Case Studies";
+const pageDescription =
+  "Analytical case studies covering projects, technical implementation, applied expertise, outcomes, and lessons.";
+const pagePath = "/case-studies/";
 ---
 
 <SiteLayout
-  title="Case Studies"
-  description="Analytical case studies covering projects, technical implementation, applied expertise, outcomes, and lessons."
+  title={pageTitle}
+  description={pageDescription}
+  structuredData={[
+    collectionPage(pageTitle, pageDescription, pagePath),
+    breadcrumbList([
+      { name: "Home", path: "/" },
+      { name: "Case Studies", path: pagePath },
+    ]),
+  ]}
 >
   <section class="page-header">
     <div class="container">

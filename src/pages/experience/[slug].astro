@@ -3,8 +3,9 @@ import { getCollection, render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import {
   breadcrumbList,
-  jsonLd,
+  entityId,
   organizationRole,
+  webPage,
 } from "../../lib/structured-data";
 
 export async function getStaticPaths() {
@@ -72,21 +73,25 @@ const experienceBreadcrumbs = breadcrumbList([
   { name: "Experience", path: "/experience/" },
   { name: title, path: experiencePath },
 ]);
+const experienceDescription = item.data.seoDescription ?? item.data.description;
+
+const experienceWebPage = webPage(
+  seoTitle,
+  experienceDescription,
+  experiencePath,
+  entityId(experiencePath, "experience"),
+);
 ---
 
 <SiteLayout
   title={seoTitle}
-  description={item.data.seoDescription ?? item.data.description}
+  description={experienceDescription}
+  structuredData={[
+    experienceStructuredData,
+    experienceWebPage,
+    experienceBreadcrumbs,
+  ]}
 >
-  <script
-    type="application/ld+json"
-    set:html={jsonLd(experienceStructuredData)}
-  />
-  <script
-    type="application/ld+json"
-    set:html={jsonLd(experienceBreadcrumbs)}
-  />
-
   <article class="section">
     <div class="container">
       <p class="back">

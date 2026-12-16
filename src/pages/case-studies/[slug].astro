@@ -5,7 +5,8 @@ import KnowledgeRelationships from "../../components/KnowledgeRelationships.astr
 import {
   breadcrumbList,
   creativeWork,
-  jsonLd,
+  entityId,
+  webPage,
 } from "../../lib/structured-data";
 
 export async function getStaticPaths() {
@@ -150,13 +151,18 @@ const caseStudyBreadcrumbs = breadcrumbList([
   { name: "Case Studies", path: "/case-studies/" },
   { name: caseStudy.data.title, path: caseStudyPath },
 ]);
+const caseStudyWebPage = webPage(
+  caseStudy.data.title,
+  caseStudy.data.summary,
+  caseStudyPath,
+  entityId(caseStudyPath, "case-study"),
+);
 ---
 
-<script type="application/ld+json" set:html={jsonLd(caseStudyStructuredData)} />
-<script type="application/ld+json" set:html={jsonLd(caseStudyBreadcrumbs)} />
 <SiteLayout
   title={caseStudy.data.seoTitle ?? caseStudy.data.title}
   description={caseStudy.data.seoDescription ?? caseStudy.data.summary}
+  structuredData={[caseStudyStructuredData, caseStudyWebPage, caseStudyBreadcrumbs]}
 >
   <article class="case-study">
     <header class="case-study-header">

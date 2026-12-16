@@ -1,6 +1,7 @@
 export const siteConfig = {
   name: "Professional Knowledge Platform",
   title: "Professional Knowledge Platform",
+  origin: "https://professional-knowledge-platform.actuarynyoike.workers.dev",
   description:
     "A structured professional knowledge platform documenting projects, applied expertise, technical work, research, and professional knowledge.",
   language: "en",

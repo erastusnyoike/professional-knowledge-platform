@@ -4,7 +4,8 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 import {
   article as articleStructuredData,
   breadcrumbList,
-  jsonLd,
+  entityId,
+  webPage,
 } from "../../lib/structured-data";
 
 export async function getStaticPaths() {
@@ -107,11 +108,6 @@ const updatedDate = article.data.updatedDate
     })
   : null;
 
-const canonicalUrl = new URL(
-  "/knowledge/" + article.id + "/",
-  Astro.site ?? Astro.url.origin
-).toString();
-
 const articlePath = "/knowledge/" + article.id + "/";
 
 const articleStructuredDataObject = articleStructuredData(
@@ -127,6 +123,13 @@ const articleStructuredDataObject = articleStructuredData(
     : undefined,
 );
 
+const articleWebPage = webPage(
+  article.data.title,
+  article.data.seoDescription ?? article.data.description,
+  articlePath,
+  entityId(articlePath, "article"),
+);
+
 const articleBreadcrumbs = breadcrumbList([
   { name: "Home", path: "/" },
   { name: "Knowledge", path: "/knowledge/" },
@@ -137,6 +140,13 @@ const articleBreadcrumbs = breadcrumbList([
 <SiteLayout
   title={article.data.seoTitle ?? article.data.title}
   description={article.data.seoDescription ?? article.data.description}
+  ogType="article"
+  canonicalUrl={article.data.canonicalUrl}
+  publishedTime={article.data.publishedDate.toISOString()}
+  modifiedTime={article.data.updatedDate?.toISOString()}
+  articleSection={article.data.category}
+  articleTags={article.data.tags}
+  structuredData={[articleStructuredDataObject, articleWebPage, articleBreadcrumbs]}
 >
   <article class="article-page">
 
@@ -402,17 +412,6 @@ const articleBreadcrumbs = breadcrumbList([
       </aside>
 
     </div>
-
-    <script
-  type="application/ld+json"
-  set:html={jsonLd(articleStructuredDataObject)}
-/>
-
-    <script
-  type="application/ld+json"
-  set:html={jsonLd(articleBreadcrumbs)}
-/>
-
   </article>
 </SiteLayout>
 

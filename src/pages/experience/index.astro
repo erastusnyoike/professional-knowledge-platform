@@ -1,13 +1,25 @@
 ---
 import { getCollection } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import { breadcrumbList, collectionPage } from "../../lib/structured-data";
 
 const experiences = await getCollection("experience");
+const pageTitle = "Experience";
+const pageDescription =
+  "Professional experience spanning data analytics, actuarial work, financial services, education, research, and freelance work.";
+const pagePath = "/experience/";
 ---
 
 <SiteLayout
-  title="Experience"
-  description="Professional experience spanning data analytics, actuarial work, financial services, education, research, and freelance work."
+  title={pageTitle}
+  description={pageDescription}
+  structuredData={[
+    collectionPage(pageTitle, pageDescription, pagePath),
+    breadcrumbList([
+      { name: "Home", path: "/" },
+      { name: "Experience", path: pagePath },
+    ]),
+  ]}
 >
   <section class="section">
     <div class="container">

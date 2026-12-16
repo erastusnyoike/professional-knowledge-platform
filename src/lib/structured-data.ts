@@ -1,5 +1,6 @@
-const SITE_ORIGIN =
-  "https://professional-knowledge-platform.actuarynyoike.workers.dev";
+import { siteConfig } from "../config";
+
+const SITE_ORIGIN = siteConfig.origin;
 
 export type StructuredData = Record<string, unknown>;
 
@@ -38,6 +39,31 @@ export function breadcrumbList(
   };
 }
 
+export function organization(): StructuredData {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": entityId("/", "organization"),
+    name: siteConfig.name,
+    description: siteConfig.description,
+    url: SITE_ORIGIN,
+  };
+}
+
+export function webSite(): StructuredData {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": entityId("/", "website"),
+    name: siteConfig.name,
+    description: siteConfig.description,
+    url: SITE_ORIGIN,
+    publisher: {
+      "@id": entityId("/", "organization"),
+    },
+  };
+}
+
 export function webPage(
   name: string,
   description: string,
@@ -51,6 +77,9 @@ export function webPage(
     name,
     description,
     url: absoluteUrl(path),
+    isPartOf: {
+      "@id": entityId("/", "website"),
+    },
     ...(mainEntity
       ? {
           mainEntity: {
@@ -247,5 +276,5 @@ export function topicCollectionPage(
 }
 
 export function jsonLd(value: StructuredData): string {
-  return JSON.stringify(value);
+  return JSON.stringify(value).replace(/</g, "\\u003c");
 }

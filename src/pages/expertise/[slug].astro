@@ -5,7 +5,8 @@ import KnowledgeRelationships from "../../components/KnowledgeRelationships.astr
 import {
   breadcrumbList,
   definedTerm,
-  jsonLd,
+  entityId,
+  webPage,
 } from "../../lib/structured-data";
 
 export async function getStaticPaths() {
@@ -116,13 +117,18 @@ const expertiseBreadcrumbs = breadcrumbList([
   { name: "Expertise", path: "/expertise/" },
   { name: expertise.data.title, path: expertisePath },
 ]);
+const expertiseWebPage = webPage(
+  expertise.data.title,
+  expertise.data.summary,
+  expertisePath,
+  entityId(expertisePath, "expertise"),
+);
 ---
 
-<script type="application/ld+json" set:html={jsonLd(expertiseStructuredData)} />
-<script type="application/ld+json" set:html={jsonLd(expertiseBreadcrumbs)} />
 <SiteLayout
   title={expertise.data.title}
   description={expertise.data.summary}
+  structuredData={[expertiseStructuredData, expertiseWebPage, expertiseBreadcrumbs]}
 >
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>

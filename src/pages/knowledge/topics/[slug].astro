@@ -4,7 +4,6 @@ import SiteLayout from "../../../layouts/SiteLayout.astro";
 import KnowledgeRelationships from "../../../components/KnowledgeRelationships.astro";
 import {
   breadcrumbList,
-  jsonLd,
   topicCollectionPage,
 } from "../../../lib/structured-data";
 
@@ -119,17 +118,8 @@ const topicBreadcrumbs = breadcrumbList([
 <SiteLayout
   title={topic.data.name + " Topic"}
   description={topic.data.seoDescription ?? topic.data.description}
+  structuredData={[topicStructuredData, topicBreadcrumbs]}
 >
-  <script
-    type="application/ld+json"
-    set:html={jsonLd(topicStructuredData)}
-  />
-
-  <script
-    type="application/ld+json"
-    set:html={jsonLd(topicBreadcrumbs)}
-  />
-
   <section class="hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label="Breadcrumb">

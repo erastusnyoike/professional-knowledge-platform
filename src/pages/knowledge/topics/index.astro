@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import SiteLayout from "../../../layouts/SiteLayout.astro";
+import { breadcrumbList, collectionPage } from "../../../lib/structured-data";
 
 const topics = await getCollection("topics");
 
@@ -11,11 +12,24 @@ const sortedTopics = [...topics].sort((a, b) => {
 
   return a.data.name.localeCompare(b.data.name);
 });
+
+const pageTitle = "Knowledge Topics";
+const pageDescription =
+  "Explore professional knowledge topics covering financial engineering, quantitative finance, financial modelling, risk analysis, and data-driven finance.";
+const pagePath = "/knowledge/topics/";
 ---
 
 <SiteLayout
-  title="Knowledge Topics"
-  description="Explore professional knowledge topics covering financial engineering, quantitative finance, financial modelling, risk analysis, and data-driven finance."
+  title={pageTitle}
+  description={pageDescription}
+  structuredData={[
+    collectionPage(pageTitle, pageDescription, pagePath),
+    breadcrumbList([
+      { name: "Home", path: "/" },
+      { name: "Knowledge", path: "/knowledge/" },
+      { name: "Topics", path: pagePath },
+    ]),
+  ]}
 >
   <section class="page-header">
     <div class="container">
@@ -64,14 +78,6 @@ const sortedTopics = [...topics].sort((a, b) => {
     </div>
   </section>
 </SiteLayout>
-
-<script type="application/ld+json" set:html={JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  name: "Knowledge Topics",
-  description:
-    "Explore professional knowledge topics covering financial engineering, quantitative finance, financial modelling, risk analysis, and data-driven finance."
-})} />
 
 <style>
   .container {

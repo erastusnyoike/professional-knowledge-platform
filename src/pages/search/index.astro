@@ -1,12 +1,24 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import { breadcrumbList, webPage } from "../../lib/structured-data";
 
 const pageTitle = "Search";
 const pageDescription =
   "Search projects, expertise, technologies, case studies, articles, and topics across the Professional Knowledge Platform.";
+const pagePath = "/search/";
 ---
 
-<SiteLayout title={pageTitle} description={pageDescription}>
+<SiteLayout
+  title={pageTitle}
+  description={pageDescription}
+  structuredData={[
+    webPage(pageTitle, pageDescription, pagePath),
+    breadcrumbList([
+      { name: "Home", path: "/" },
+      { name: "Search", path: pagePath },
+    ]),
+  ]}
+>
   <section class="search-header">
     <div class="container">
       <p class="eyebrow">Knowledge discovery</p>
