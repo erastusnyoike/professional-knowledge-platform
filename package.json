@@ -13,6 +13,7 @@
     "validate:content": "node scripts/validate-content.mjs",
     "validate:relationships": "node scripts/validate-relationships.mjs",
     "validate:site": "node scripts/validate-site.mjs",
+    "verify": "node scripts/verify-site.mjs",
     "validate": "npm run validate:content && npm run validate:relationships && npm run validate:site"
   },
   "dependencies": {
