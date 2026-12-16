@@ -14,7 +14,8 @@
     "validate:relationships": "node scripts/validate-relationships.mjs",
     "validate:site": "node scripts/validate-site.mjs",
     "verify": "node scripts/verify-site.mjs",
-    "validate": "npm run validate:content && npm run validate:relationships && npm run validate:site"
+    "validate": "npm run validate:content && npm run validate:relationships && npm run validate:site",
+    "verify:post-update": "node scripts/verify-post-ai-update.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
