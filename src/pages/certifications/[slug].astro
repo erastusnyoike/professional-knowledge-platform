@@ -1,6 +1,10 @@
 ---
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import {
+  educationalOccupationalCredential,
+  jsonLd,
+} from "../../lib/structured-data";
 
 export async function getStaticPaths() {
   const certifications = await getCollection("certifications");
@@ -12,9 +16,24 @@ export async function getStaticPaths() {
 }
 
 const { item } = Astro.props;
+
+const certificationPath = `/certifications/${item.id}/`;
+
+const certificationStructuredData = educationalOccupationalCredential(
+  item.data.name,
+  item.data.seoDescription ?? `${item.data.name} — ${item.data.issuer}`,
+  certificationPath,
+  item.data.credential ?? "Certification",
+  item.data.issuer,
+  item.data.verificationUrl,
+);
 const { Content } = await render(item);
 ---
 
+<script
+  type="application/ld+json"
+  set:html={jsonLd(certificationStructuredData)}
+/>
 <SiteLayout
   title={item.data.seoTitle ?? item.data.name}
   description={item.data.seoDescription ?? (item.data.name + " — " + item.data.issuer)}

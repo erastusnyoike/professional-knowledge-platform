@@ -183,6 +183,31 @@ export function article(
   };
 }
 
+export function educationalOccupationalCredential(
+  name: string,
+  description: string,
+  path: string,
+  credentialCategory: string,
+  recognizedBy: string,
+  verificationUrl?: string,
+): StructuredData {
+  const id = entityId(path, "credential");
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "EducationalOccupationalCredential",
+    "@id": id,
+    name,
+    description,
+    credentialCategory,
+    recognizedBy: {
+      "@type": "Organization",
+      name: recognizedBy,
+    },
+    url: absoluteUrl(path),
+    ...(verificationUrl ? { sameAs: [verificationUrl] } : {}),
+  };
+}
 export function collectionPage(
   name: string,
   description: string,
