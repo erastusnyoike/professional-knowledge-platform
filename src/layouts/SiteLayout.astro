@@ -1,4 +1,4 @@
-﻿---
+---
 import { siteConfig } from "../config";
 
 interface Props {
@@ -16,9 +16,7 @@ const image = props.image ?? "/og-default.svg";
 const noindex = props.noindex ?? false;
 
 const pageTitle =
-  title === siteConfig.title
-    ? title
-    : title + " | " + siteConfig.title;
+  title === siteConfig.title ? title : title + " | " + siteConfig.title;
 
 const canonicalURL = new URL(
   Astro.url.pathname,
@@ -33,6 +31,10 @@ const imageURL = new URL(
 const robotsContent = noindex
   ? "noindex, nofollow"
   : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+
+const currentPath = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  currentPath === href || (href !== "/" && currentPath.startsWith(href));
 ---
 
 <!doctype html>
@@ -40,6 +42,7 @@ const robotsContent = noindex
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#07111f" />
 
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
@@ -73,19 +76,53 @@ const robotsContent = noindex
   <body>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="/">
-          {siteConfig.name}
+        <a class="brand" href="/" aria-label="Professional Knowledge Platform home">
+          <span class="brand-mark" aria-hidden="true">PK</span>
+          <span class="brand-copy">
+            <span class="brand-name">Professional Knowledge</span>
+            <span class="brand-subtitle">Platform</span>
+          </span>
         </a>
 
-        <nav aria-label="Primary navigation">
+        <nav class="desktop-nav" aria-label="Primary navigation">
           <ul>
             {siteConfig.navigation.map((item) => (
               <li>
-                <a href={item.href}>{item.label}</a>
+                <a
+                  href={item.href}
+                  class:list={{ active: isCurrent(item.href) }}
+                  aria-current={isCurrent(item.href) ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
               </li>
             ))}
           </ul>
         </nav>
+
+        <details class="mobile-nav">
+          <summary aria-label="Open navigation">
+            <span>Menu</span>
+            <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
+          </summary>
+          <div class="mobile-nav-panel">
+            <p class="mobile-nav-label">Navigate</p>
+            <ul>
+              {siteConfig.navigation.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class:list={{ active: isCurrent(item.href) }}
+                    aria-current={isCurrent(item.href) ? "page" : undefined}
+                  >
+                    <span>{item.label}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
       </div>
     </header>
 
@@ -94,10 +131,15 @@ const robotsContent = noindex
     </main>
 
     <footer class="site-footer">
-      <div class="container">
-        <p>
-          Professional knowledge, applied work, projects, and evidence.
-        </p>
+      <div class="container footer-inner">
+        <div>
+          <a class="footer-brand" href="/">{siteConfig.name}</a>
+          <p>Professional knowledge, applied work, projects, and evidence.</p>
+        </div>
+        <div class="footer-meta">
+          <span>Built for clarity.</span>
+          <span>Designed for evidence.</span>
+        </div>
       </div>
     </footer>
   </body>
@@ -112,83 +154,311 @@ const robotsContent = noindex
     font-family:
       Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
       "Segoe UI", sans-serif;
-    background: #f8fafc;
-    color: #0f172a;
+    background: #f6f8fb;
+    color: #0b1628;
+    scroll-behavior: smooth;
   }
 
   :global(body) {
     margin: 0;
     line-height: 1.6;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(13, 148, 136, 0.045), transparent 24rem),
+      #f6f8fb;
+  }
+
+  :global(::selection) {
+    background: #0f766e;
+    color: #fff;
   }
 
   :global(a) {
     color: inherit;
   }
 
+  :global(:focus-visible) {
+    outline: 3px solid rgba(13, 148, 136, 0.35);
+    outline-offset: 3px;
+  }
+
   .container {
-    width: min(1120px, calc(100% - 40px));
+    width: min(1160px, calc(100% - 48px));
     margin-inline: auto;
   }
 
   .site-header {
-    border-bottom: 1px solid #e2e8f0;
-    background: rgba(255, 255, 255, 0.96);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid rgba(203, 213, 225, 0.8);
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(16px);
   }
 
   .header-inner {
-    min-height: 72px;
+    min-height: 78px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    gap: 28px;
   }
 
   .brand {
-    font-weight: 750;
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #07111f;
+    color: #f8fafc;
+    font-size: 0.72rem;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    box-shadow: 0 8px 22px rgba(7, 17, 31, 0.14);
+  }
+
+  .brand-copy {
+    display: grid;
+    line-height: 1.05;
+  }
+
+  .brand-name {
+    font-size: 0.94rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-subtitle {
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .desktop-nav ul,
+  .mobile-nav ul {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .desktop-nav ul {
+    gap: 4px;
+    align-items: center;
+  }
+
+  .desktop-nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 9px;
+    color: #526174;
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 650;
+    transition: color 160ms ease;
+  }
+
+  .desktop-nav a::after {
+    content: "";
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    bottom: 3px;
+    height: 2px;
+    border-radius: 99px;
+    background: #0f766e;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 160ms ease;
+  }
+
+  .desktop-nav a:hover,
+  .desktop-nav a.active {
+    color: #0b1628;
+  }
+
+  .desktop-nav a.active::after,
+  .desktop-nav a:hover::after {
+    transform: scaleX(1);
+  }
+
+  .mobile-nav {
+    display: none;
+  }
+
+  .site-footer {
+    margin-top: 100px;
+    padding: 42px 0;
+    border-top: 1px solid #dbe3ec;
+    background: #fff;
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 32px;
+    align-items: flex-end;
+  }
+
+  .footer-brand {
+    font-weight: 800;
     text-decoration: none;
     letter-spacing: -0.02em;
   }
 
-  nav ul {
-    display: flex;
-    gap: 20px;
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    flex-wrap: wrap;
-  }
-
-  nav a {
-    color: #475569;
-    text-decoration: none;
-    font-size: 0.95rem;
-  }
-
-  nav a:hover {
-    color: #0f172a;
-  }
-
-  main {
-    min-height: 70vh;
-  }
-
-  .site-footer {
-    margin-top: 80px;
-    padding: 32px 0;
-    border-top: 1px solid #e2e8f0;
+  .site-footer p {
+    margin: 8px 0 0;
     color: #64748b;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
-  @media (max-width: 760px) {
-    .header-inner {
-      align-items: flex-start;
-      flex-direction: column;
-      padding: 20px 0;
+  .footer-meta {
+    display: flex;
+    gap: 18px;
+    color: #94a3b8;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  @media (max-width: 1040px) {
+    .desktop-nav a {
+      padding-inline: 7px;
+      font-size: 0.8rem;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .desktop-nav {
+      display: none;
     }
 
-    nav ul {
-      gap: 12px;
+    .mobile-nav {
+      display: block;
+      position: relative;
+    }
+
+    .mobile-nav summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      padding: 0 4px 0 12px;
+      border: 1px solid #dbe3ec;
+      border-radius: 10px;
+      background: #fff;
+      color: #0b1628;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 800;
+      list-style: none;
+    }
+
+    .mobile-nav summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .menu-icon {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-content: center;
+      gap: 4px;
+      border-radius: 7px;
+      background: #07111f;
+    }
+
+    .menu-icon i {
+      display: block;
+      width: 12px;
+      height: 1.5px;
+      background: #fff;
+      border-radius: 2px;
+    }
+
+    .mobile-nav-panel {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 12px);
+      width: min(330px, calc(100vw - 32px));
+      padding: 10px;
+      border: 1px solid #dbe3ec;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
+    }
+
+    .mobile-nav-label {
+      margin: 6px 10px 8px;
+      color: #94a3b8;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .mobile-nav ul {
+      display: grid;
+      gap: 2px;
+    }
+
+    .mobile-nav a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 9px;
+      color: #526174;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .mobile-nav a:hover,
+    .mobile-nav a.active {
+      background: #f0fdfa;
+      color: #0f766e;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .container {
+      width: min(100% - 32px, 1160px);
+    }
+
+    .header-inner {
+      min-height: 70px;
+    }
+
+    .brand-name {
+      font-size: 0.86rem;
+    }
+
+    .brand-mark {
+      width: 35px;
+      height: 35px;
+    }
+
+    .footer-inner,
+    .footer-meta {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .site-footer {
+      margin-top: 72px;
     }
   }
 </style>
