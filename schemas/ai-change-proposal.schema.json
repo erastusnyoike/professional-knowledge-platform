@@ -1,0 +1,237 @@
+{
+    "$schema":  "https://json-schema.org/draft/2020-12/schema",
+    "$id":  "/schemas/ai-change-proposal.schema.json",
+    "title":  "Professional Knowledge Platform AI Change Proposal",
+    "type":  "object",
+    "additionalProperties":  false,
+    "required":  [
+                     "request_id",
+                     "requested_by",
+                     "timestamp",
+                     "operation",
+                     "target_collection",
+                     "target_slug",
+                     "reason",
+                     "proposed_changes",
+                     "relationship_changes",
+                     "validation_results",
+                     "diff_summary",
+                     "branch_name",
+                     "pull_request",
+                     "human_approval",
+                     "merge_commit"
+                 ],
+    "properties":  {
+                       "request_id":  {
+                                          "minLength":  1,
+                                          "type":  "string"
+                                      },
+                       "requested_by":  {
+                                            "minLength":  1,
+                                            "type":  "string"
+                                        },
+                       "timestamp":  {
+                                         "type":  "string",
+                                         "format":  "date-time"
+                                     },
+                       "operation":  {
+                                         "type":  "string",
+                                         "enum":  [
+                                                      "create",
+                                                      "update",
+                                                      "delete"
+                                                  ]
+                                     },
+                       "target_collection":  {
+                                                 "type":  "string",
+                                                 "enum":  [
+                                                              "articles",
+                                                              "projects",
+                                                              "expertise",
+                                                              "technologies",
+                                                              "topics",
+                                                              "case-studies",
+                                                              "experience",
+                                                              "certifications"
+                                                          ]
+                                             },
+                       "target_slug":  {
+                                           "minLength":  1,
+                                           "type":  "string"
+                                       },
+                       "reason":  {
+                                      "minLength":  1,
+                                      "type":  "string"
+                                  },
+                       "proposed_changes":  {
+                                                "type":  "object",
+                                                "additionalProperties":  true
+                                            },
+                       "relationship_changes":  {
+                                                    "items":  {
+                                                                  "additionalProperties":  false,
+                                                                  "properties":  {
+                                                                                     "field":  {
+                                                                                                   "minLength":  1,
+                                                                                                   "type":  "string"
+                                                                                               },
+                                                                                     "operation":  {
+                                                                                                       "type":  "string",
+                                                                                                       "enum":  [
+                                                                                                                    "add",
+                                                                                                                    "remove",
+                                                                                                                    "replace"
+                                                                                                                ]
+                                                                                                   },
+                                                                                     "value":  {
+                                                                                                   "minLength":  1,
+                                                                                                   "type":  "string"
+                                                                                               }
+                                                                                 },
+                                                                  "type":  "object",
+                                                                  "required":  [
+                                                                                   "field",
+                                                                                   "operation",
+                                                                                   "value"
+                                                                               ]
+                                                              },
+                                                    "type":  "array"
+                                                },
+                       "validation_results":  {
+                                                  "additionalProperties":  false,
+                                                  "properties":  {
+                                                                     "content":  {
+                                                                                     "type":  "string",
+                                                                                     "enum":  [
+                                                                                                  "not-run",
+                                                                                                  "pass",
+                                                                                                  "fail"
+                                                                                              ]
+                                                                                 },
+                                                                     "relationships":  {
+                                                                                           "type":  "string",
+                                                                                           "enum":  [
+                                                                                                        "not-run",
+                                                                                                        "pass",
+                                                                                                        "fail"
+                                                                                                    ]
+                                                                                       },
+                                                                     "site":  {
+                                                                                  "type":  "string",
+                                                                                  "enum":  [
+                                                                                               "not-run",
+                                                                                               "pass",
+                                                                                               "fail"
+                                                                                           ]
+                                                                              },
+                                                                     "build":  {
+                                                                                   "type":  "string",
+                                                                                   "enum":  [
+                                                                                                "not-run",
+                                                                                                "pass",
+                                                                                                "fail"
+                                                                                            ]
+                                                                               }
+                                                                 },
+                                                  "type":  "object",
+                                                  "required":  [
+                                                                   "content",
+                                                                   "relationships",
+                                                                   "site",
+                                                                   "build"
+                                                               ]
+                                              },
+                       "diff_summary":  {
+                                            "additionalProperties":  false,
+                                            "properties":  {
+                                                               "files_changed":  {
+                                                                                     "type":  "integer",
+                                                                                     "minimum":  0
+                                                                                 },
+                                                               "insertions":  {
+                                                                                  "type":  "integer",
+                                                                                  "minimum":  0
+                                                                              },
+                                                               "deletions":  {
+                                                                                 "type":  "integer",
+                                                                                 "minimum":  0
+                                                                             }
+                                                           },
+                                            "type":  "object",
+                                            "required":  [
+                                                             "files_changed",
+                                                             "insertions",
+                                                             "deletions"
+                                                         ]
+                                        },
+                       "branch_name":  {
+                                           "type":  "string",
+                                           "pattern":  "^ai/.+"
+                                       },
+                       "pull_request":  {
+                                            "additionalProperties":  false,
+                                            "properties":  {
+                                                               "number":  {
+                                                                              "type":  "integer",
+                                                                              "minimum":  0
+                                                                          },
+                                                               "url":  {
+                                                                           "type":  "string",
+                                                                           "format":  "uri"
+                                                                       },
+                                                               "state":  {
+                                                                             "type":  "string",
+                                                                             "enum":  [
+                                                                                          "not-created",
+                                                                                          "open",
+                                                                                          "merged",
+                                                                                          "closed"
+                                                                                      ]
+                                                                         }
+                                                           },
+                                            "type":  "object",
+                                            "required":  [
+                                                             "number",
+                                                             "url",
+                                                             "state"
+                                                         ]
+                                        },
+                       "human_approval":  {
+                                              "additionalProperties":  false,
+                                              "properties":  {
+                                                                 "status":  {
+                                                                                "type":  "string",
+                                                                                "enum":  [
+                                                                                             "pending",
+                                                                                             "approved",
+                                                                                             "rejected"
+                                                                                         ]
+                                                                            },
+                                                                 "reviewer":  {
+                                                                                  "type":  [
+                                                                                               "string",
+                                                                                               "null"
+                                                                                           ]
+                                                                              },
+                                                                 "timestamp":  {
+                                                                                   "type":  [
+                                                                                                "string",
+                                                                                                "null"
+                                                                                            ],
+                                                                                   "format":  "date-time"
+                                                                               }
+                                                             },
+                                              "type":  "object",
+                                              "required":  [
+                                                               "status"
+                                                           ]
+                                          },
+                       "merge_commit":  {
+                                            "type":  [
+                                                         "string",
+                                                         "null"
+                                                     ],
+                                            "pattern":  "^[0-9a-fA-F]{40}$"
+                                        }
+                   }
+}
