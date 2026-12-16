@@ -10,7 +10,7 @@ It is designed as an interconnected knowledge graph—**not** a personal portfol
 
 - **Framework:** [Astro](https://astro.build/) (static site generation to `dist/`)
 - **Content Engine:** Astro Content Collections (`src/content.config.ts`) backed by Markdown + YAML frontmatter in `src/content/`
-- **Structured Data & SEO:** Canonical URLs, Open Graph/Twitter metadata, `@astrojs/sitemap`, `public/robots.txt`, and Schema.org JSON-LD helpers (`src/lib/structured-data.ts`)
+- **Structured Data & SEO:** Canonical URLs, Open Graph/Twitter metadata, `@astrojs/sitemap`, dynamic `src/pages/robots.txt.ts` (`/robots.txt`), `src/pages/llms.txt.ts` (`/llms.txt`), and Schema.org JSON-LD helpers (`src/lib/structured-data.ts`)
 - **Search:** Build-time JSON search index (`src/pages/search-index.json.ts` → `/search-index.json`) paired with client-side search (`src/pages/search/index.astro`)
 - **Cross-Entity Linking:** `src/components/KnowledgeRelationships.astro` connects related projects, expertise, technologies, experience, case studies, and knowledge articles
 - **Deployment:** Static assets served via Cloudflare Workers (`wrangler.jsonc`, `public/_headers`)
@@ -68,11 +68,10 @@ All scripts defined in `package.json`:
 | `npm run astro` | Run Astro CLI commands |
 | `npm run validate:content` | Validate YAML frontmatter, required fields, and unique slugs (`scripts/validate-content.mjs`) |
 | `npm run validate:relationships` | Validate cross-collection and reciprocal references (`scripts/validate-relationships.mjs`) |
-| `npm run validate:site` | Build site and verify generated HTML, sitemaps, routes, and internal links (`scripts/validate-site.mjs`) |
+| `npm run validate:site` | Build site and verify generated HTML, sitemaps, `/llms.txt`, routes, and internal links (`scripts/validate-site.mjs`) |
 | `npm run validate` | Run content, relationship, and site validations sequentially |
+| `npm run validate:proposal -- <proposal.json>` | Validate an AI Change Proposal JSON document against contract and schema rules |
+| `npm run test:proposal-validator` | Run automated fixture tests for the AI Change Proposal validator |
+| `npm run verify` | Run master verification across content, relationships, site build, artifacts, search index, and AI proposal contract |
+| `npm run verify:post-update` | Run post-deployment verification against local and production endpoints (`scripts/verify-post-ai-update.mjs`) |
 
-To validate an AI Change Proposal JSON file directly:
-
-```sh
-node scripts/validate-ai-proposal.mjs <proposal.json>
-```

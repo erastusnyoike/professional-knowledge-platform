@@ -83,6 +83,8 @@ const requiredScripts = [
   "scripts/validate-content.mjs",
   "scripts/validate-relationships.mjs",
   "scripts/validate-site.mjs",
+  "scripts/validate-ai-proposal.mjs",
+  "scripts/test-ai-proposal-validator.mjs",
 ];
 
 for (const file of requiredScripts) {
@@ -130,6 +132,18 @@ if (packageJson) {
     pass("Site validator script is registered.");
   } else {
     fail("Site validator script is missing.");
+  }
+
+  if (packageJson.scripts?.["validate:proposal"]) {
+    pass("AI proposal validator script is registered.");
+  } else {
+    fail("AI proposal validator script is missing.");
+  }
+
+  if (packageJson.scripts?.["test:proposal-validator"]) {
+    pass("AI proposal validator test script is registered.");
+  } else {
+    fail("AI proposal validator test script is missing.");
   }
 }
 
@@ -183,6 +197,7 @@ section("5. GENERATED ARTIFACT VALIDATION");
 const requiredArtifacts = [
   "dist/index.html",
   "dist/robots.txt",
+  "dist/llms.txt",
   "dist/sitemap-index.xml",
   "dist/sitemap-0.xml",
   "dist/search-index.json",
@@ -313,9 +328,11 @@ if (fs.existsSync(proposalContract)) {
   fail("AI proposal contract documentation is missing.");
 }
 
-console.log("");
-console.log("AI proposal validator is intentionally not executed here.");
-console.log("It requires a specific proposal JSON document as input.");
+runStage(
+  "AI proposal validator test suite",
+  process.platform === "win32" ? "node.exe" : "node",
+  ["scripts/test-ai-proposal-validator.mjs"]
+);
 
 section("8. FINAL VERIFICATION RESULT");
 

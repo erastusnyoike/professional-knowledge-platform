@@ -15,9 +15,9 @@ It is **not** a personal portfolio, résumé website, personal homepage, or pers
 - **Layout & SEO:** `src/layouts/SiteLayout.astro` and `src/lib/structured-data.ts`
 - **Relationship Rendering:** `src/components/KnowledgeRelationships.astro`
 - **Search Index & UI:** `src/pages/search-index.json.ts` and `src/pages/search/index.astro`
-- **Deployment Target:** Cloudflare Workers static assets (`wrangler.jsonc`, `public/_headers`, `src/pages/robots.txt.ts`)
+- **Deployment Target:** Cloudflare Workers static assets (`wrangler.jsonc`, `public/_headers`, `src/pages/robots.txt.ts`, `src/pages/llms.txt.ts`)
 - **CI Validation:** `.github/workflows/validate.yml`
-- **AI Governance:** `docs/ai-change-proposal-contract.md`, `schemas/ai-change-proposal.schema.json`, `scripts/validate-ai-proposal.mjs`
+- **AI Governance:** `docs/ai-change-proposal-contract.md`, `schemas/ai-change-proposal.schema.json`, `scripts/validate-ai-proposal.mjs`, `scripts/test-ai-proposal-validator.mjs`
 
 ---
 
@@ -130,10 +130,12 @@ Use only the scripts defined in `package.json` and the existing Node validation 
 
 - `npm run validate:content` (`node scripts/validate-content.mjs`): Verifies YAML frontmatter syntax, required fields per collection, and slug uniqueness across collections.
 - `npm run validate:relationships` (`node scripts/validate-relationships.mjs`): Verifies cross-collection references and reciprocal relationship integrity.
-- `npm run validate:site` (`node scripts/validate-site.mjs`): Runs the production Astro build and verifies `dist/` HTML output, `sitemap-index.xml`, `sitemap-0.xml`, required routes, and internal link integrity.
+- `npm run validate:site` (`node scripts/validate-site.mjs`): Runs the production Astro build and verifies `dist/` HTML output, `sitemap-index.xml`, `sitemap-0.xml`, `llms.txt`, required routes, and internal link integrity.
 - `npm run validate`: Runs `validate:content`, `validate:relationships`, and `validate:site` sequentially.
+- `npm run validate:proposal -- <proposal.json>` (`node scripts/validate-ai-proposal.mjs <proposal.json>`): Validates an AI Change Proposal JSON file against schema and contract rules.
+- `npm run test:proposal-validator` (`node scripts/test-ai-proposal-validator.mjs`): Runs the automated AI Change Proposal validator test suite.
+- `npm run verify` (`node scripts/verify-site.mjs`): Runs the master verification suite across all validation stages, artifacts, search index, and AI proposal validator tests.
 - `npm run build` (`astro build`): Builds the static production site into `dist/`.
-- `node scripts/validate-ai-proposal.mjs <proposal.json>`: Validates an AI Change Proposal JSON file against contract rules (must be run directly with `node`; there is no npm script alias in `package.json`).
 - `npm run dev` / `npm run preview`: Runs Astro's local dev or preview server.
 
 ---
@@ -154,7 +156,7 @@ AI optimization on this platform means:
 - Explicit, well-typed entities across the 8 collections
 - Consistent, bidirectional cross-entity relationships
 - Structured Markdown frontmatter and clear section headings
-- Machine-readable metadata (Schema.org JSON-LD and `/search-index.json`)
+- Machine-readable metadata (Schema.org JSON-LD, `/search-index.json`, and `/llms.txt`)
 - Clear domain terminology and discoverable canonical URLs
 
 It does **not** mean inserting artificial "AI keywords" or promotional buzzwords.

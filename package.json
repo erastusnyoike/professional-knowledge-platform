@@ -13,6 +13,8 @@
     "validate:content": "node scripts/validate-content.mjs",
     "validate:relationships": "node scripts/validate-relationships.mjs",
     "validate:site": "node scripts/validate-site.mjs",
+    "validate:proposal": "node scripts/validate-ai-proposal.mjs",
+    "test:proposal-validator": "node scripts/test-ai-proposal-validator.mjs",
     "verify": "node scripts/verify-site.mjs",
     "validate": "npm run validate:content && npm run validate:relationships && npm run validate:site",
     "verify:post-update": "node scripts/verify-post-ai-update.mjs"

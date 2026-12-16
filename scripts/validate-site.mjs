@@ -99,6 +99,7 @@ if (htmlFiles.length === 0) {
 
 const sitemapIndex = path.join(dist, "sitemap-index.xml");
 const sitemap = path.join(dist, "sitemap-0.xml");
+const llmsTxt = path.join(dist, "llms.txt");
 
 if (fs.existsSync(sitemapIndex)) {
   pass("sitemap-index.xml exists.");
@@ -112,6 +113,24 @@ if (fs.existsSync(sitemap)) {
   fail("sitemap-0.xml is missing.");
 }
 
+if (fs.existsSync(llmsTxt)) {
+  const llmsContent = fs.readFileSync(llmsTxt, "utf8");
+  if (!llmsContent.trim()) {
+    fail("llms.txt is empty.");
+  } else if (
+    !llmsContent.includes("/search-index.json") ||
+    !llmsContent.includes("/sitemap-index.xml")
+  ) {
+    fail("llms.txt is missing required machine-readable discovery links.");
+  } else if (/"@type"\s*:\s*"Person"/i.test(llmsContent)) {
+    fail("llms.txt must not contain Person schema attribution.");
+  } else {
+    pass("llms.txt exists and includes machine-readable platform links.");
+  }
+} else {
+  fail("llms.txt is missing.");
+}
+
 const requiredRoutes = [
   "/",
   "/projects/",
@@ -121,6 +140,7 @@ const requiredRoutes = [
   "/technologies/",
   "/knowledge/",
   "/knowledge/topics/",
+  "/search/",
   "/certifications/",
 ];
 

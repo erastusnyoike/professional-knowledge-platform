@@ -38,6 +38,20 @@ jobs:
       - name: Validate content, relationships, and site
         run: npm run validate
 
+      - name: Test AI Change Proposal validator
+        run: npm run test:proposal-validator
+
+      - name: Validate submitted AI Change Proposals (if present)
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          shopt -s nullglob
+          for proposal in proposals/*.json; do
+            echo "Validating $proposal"
+            npm run validate:proposal -- "$proposal"
+          done
+
       - name: Build production site
         run: npm run build
 
@@ -49,6 +63,7 @@ jobs:
           test -d dist
           test -f dist/index.html
           test -f dist/robots.txt
+          test -f dist/llms.txt
           test -f dist/sitemap-index.xml
           test -f dist/search-index.json
 
