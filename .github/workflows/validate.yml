@@ -1,0 +1,96 @@
+name: Validate
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate and build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate content, relationships, and site
+        run: npm run validate
+
+      - name: Build production site
+        run: npm run build
+
+      - name: Verify generated artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -d dist
+          test -f dist/index.html
+          test -f dist/robots.txt
+          test -f dist/sitemap-index.xml
+          test -f dist/search-index.json
+
+          html_count="$(find dist -type f -name '*.html' | wc -l)"
+
+          if [ "$html_count" -le 0 ]; then
+            echo "ERROR: No generated HTML pages found."
+            exit 1
+          fi
+
+          echo "Generated HTML pages: $html_count"
+          echo "Required generated artifacts verified."
+
+      - name: Verify search index
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const path = "dist/search-index.json";
+          const text = fs.readFileSync(path, "utf8");
+          const data = JSON.parse(text);
+
+          if (data.version !== 1) {
+            throw new Error(`Unexpected search index version: ${data.version}`);
+          }
+
+          if (!Number.isInteger(data.count) || data.count <= 0) {
+            throw new Error(`Invalid search index count: ${data.count}`);
+          }
+
+          if (!Array.isArray(data.records)) {
+            throw new Error("Search index records must be an array.");
+          }
+
+          if (data.records.length !== data.count) {
+            throw new Error(
+              `Search index count mismatch: declared ${data.count}, actual ${data.records.length}`
+            );
+          }
+
+          console.log(`Search index verified: version ${data.version}, ${data.count} records.`);
+          NODE
