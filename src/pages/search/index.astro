@@ -1,0 +1,397 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+const pageTitle = "Search";
+const pageDescription =
+  "Search projects, expertise, technologies, case studies, articles, and topics across the Professional Knowledge Platform.";
+---
+
+<SiteLayout title={pageTitle} description={pageDescription}>
+  <section class="search-header">
+    <div class="container">
+      <p class="eyebrow">Knowledge discovery</p>
+      <h1>Search</h1>
+      <p class="intro">
+        Find projects, expertise, technologies, case studies, articles, and
+        topics across the professional knowledge platform.
+      </p>
+    </div>
+  </section>
+
+  <section class="container search-content" aria-labelledby="search-heading">
+    <div class="section-intro">
+      <h2 id="search-heading">Search the knowledge graph</h2>
+      <p>
+        Search titles, descriptions, categories, technologies, expertise, and
+        related entities.
+      </p>
+    </div>
+
+    <form id="search-form" class="search-form" role="search">
+      <div class="search-field">
+        <label for="search-input">Search</label>
+        <input
+          id="search-input"
+          name="q"
+          type="search"
+          placeholder="Try “financial engineering” or “Python”"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <button type="submit">Search</button>
+    </form>
+
+    <p id="search-status" class="search-status" aria-live="polite">
+      Enter a search term to begin.
+    </p>
+
+    <div id="search-results" class="search-results"></div>
+  </section>
+</SiteLayout>
+
+<script>
+  interface SearchRecord {
+    type: string;
+    title: string;
+    description: string;
+    url: string;
+    keywords: string[];
+  }
+
+  interface SearchIndex {
+    version: number;
+    generatedAt: string;
+    count: number;
+    records: SearchRecord[];
+  }
+
+  const form = document.querySelector<HTMLFormElement>("#search-form");
+  const input = document.querySelector<HTMLInputElement>("#search-input");
+  const status = document.querySelector<HTMLParagraphElement>("#search-status");
+  const results = document.querySelector<HTMLDivElement>("#search-results");
+
+  if (!form || !input || !status || !results) {
+    throw new Error("Search page elements could not be initialized.");
+  }
+
+  let records: SearchRecord[] = [];
+
+  const normalize = (value: string) =>
+    value
+      .toLocaleLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+
+  const escapeHtml = (value: string) =>
+    value
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+
+  const searchRecords = (query: string) => {
+    const normalizedQuery = normalize(query);
+    const terms = normalizedQuery.split(/\s+/).filter(Boolean);
+
+    if (terms.length === 0) {
+      return [];
+    }
+
+    return records
+      .map((record) => {
+        const title = normalize(record.title);
+        const description = normalize(record.description);
+        const keywords = record.keywords.map(normalize);
+
+        let score = 0;
+
+        for (const term of terms) {
+          if (title === term) {
+            score += 100;
+          } else if (title.includes(term)) {
+            score += 50;
+          }
+
+          if (keywords.some((keyword) => keyword === term)) {
+            score += 35;
+          } else if (keywords.some((keyword) => keyword.includes(term))) {
+            score += 20;
+          }
+
+          if (description.includes(term)) {
+            score += 10;
+          }
+        }
+
+        return { record, score };
+      })
+      .filter((item) => item.score > 0)
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          a.record.title.localeCompare(b.record.title)
+      )
+      .map((item) => item.record);
+  };
+
+  const renderResults = (query: string) => {
+    const trimmedQuery = query.trim();
+
+    if (!trimmedQuery) {
+      status.textContent = "Enter a search term to begin.";
+      results.innerHTML = "";
+      return;
+    }
+
+    const matches = searchRecords(trimmedQuery);
+
+    if (matches.length === 0) {
+      status.textContent = `No results found for “${trimmedQuery}”.`;
+      results.innerHTML = "";
+      return;
+    }
+
+    status.textContent = `${matches.length} result${
+      matches.length === 1 ? "" : "s"
+    } found for “${trimmedQuery}”.`;
+
+    results.innerHTML = matches
+      .map(
+        (record) => `
+          <article class="search-card">
+            <p class="search-card-type">${escapeHtml(record.type)}</p>
+            <h3>
+              <a href="${escapeHtml(record.url)}">${escapeHtml(record.title)}</a>
+            </h3>
+            <p>${escapeHtml(record.description)}</p>
+            ${
+              record.keywords.length > 0
+                ? `<div class="search-keywords">${record.keywords
+                    .slice(0, 6)
+                    .map(
+                      (keyword) =>
+                        `<span>${escapeHtml(keyword)}</span>`
+                    )
+                    .join("")}</div>`
+                : ""
+            }
+          </article>
+        `
+      )
+      .join("");
+  };
+
+  const loadSearchIndex = async () => {
+    try {
+      const response = await fetch("/search-index.json");
+
+      if (!response.ok) {
+        throw new Error(`Search index request failed: ${response.status}`);
+      }
+
+      const index = (await response.json()) as SearchIndex;
+
+      if (
+        index.version !== 1 ||
+        !Array.isArray(index.records) ||
+        index.records.length === 0
+      ) {
+        throw new Error("Search index has an unexpected structure.");
+      }
+
+      records = index.records;
+
+      const params = new URLSearchParams(window.location.search);
+      const query = params.get("q") ?? "";
+
+      input.value = query;
+      renderResults(query);
+    } catch (error) {
+      console.error(error);
+      status.textContent =
+        "Search is temporarily unavailable. Please try again later.";
+    }
+  };
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const query = input.value.trim();
+    const url = new URL(window.location.href);
+
+    if (query) {
+      url.searchParams.set("q", query);
+    }
+
+    if (!query) {
+      url.searchParams.delete("q");
+    }
+
+    window.history.replaceState({}, "", url);
+    renderResults(query);
+    input.focus();
+  });
+
+  loadSearchIndex();
+</script>
+
+<style>
+  .search-header {
+    padding: 4.5rem 0 3rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-header .intro {
+    max-width: 760px;
+  }
+
+  .search-content {
+    padding-top: 3rem;
+    padding-bottom: 5rem;
+  }
+
+  .section-intro {
+    margin-bottom: 1.5rem;
+  }
+
+  .section-intro h2 {
+    margin-bottom: 0.5rem;
+  }
+
+  .section-intro p {
+    margin: 0;
+    max-width: 760px;
+  }
+
+  .search-form {
+    display: flex;
+    align-items: end;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    max-width: 900px;
+  }
+
+  .search-field {
+    flex: 1;
+  }
+
+  .search-field label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-weight: 600;
+  }
+
+  .search-field input {
+    width: 100%;
+    min-height: 2.9rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .search-field input:focus {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .search-form button {
+    min-height: 2.9rem;
+    padding: 0.7rem 1.15rem;
+    border: 1px solid var(--text);
+    border-radius: 0.45rem;
+    background: var(--text);
+    color: var(--background);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .search-form button:hover {
+    opacity: 0.88;
+  }
+
+  .search-form button:focus {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .search-status {
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+  }
+
+  .search-results {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .search-card {
+    padding: 1.35rem;
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    background: var(--surface);
+  }
+
+  .search-card-type {
+    margin: 0 0 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .search-card h3 {
+    margin: 0 0 0.55rem;
+  }
+
+  .search-card h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .search-card h3 a:hover {
+    text-decoration: underline;
+  }
+
+  .search-card h3 a:focus {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .search-card > p:not(.search-card-type) {
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .search-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1rem;
+  }
+
+  .search-keywords span {
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.78rem;
+  }
+
+  @media (max-width: 640px) {
+    .search-form {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .search-form button {
+      width: 100%;
+    }
+  }
+</style>

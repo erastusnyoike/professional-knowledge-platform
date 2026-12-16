@@ -11,6 +11,7 @@ export const siteConfig = {
     { label: "Case Studies", href: "/case-studies/" },
     { label: "Technologies", href: "/technologies/" },
     { label: "Knowledge", href: "/knowledge/" },
+    { label: "Search", href: "/search/" },
     { label: "Certifications", href: "/certifications/" },
   ],
 };

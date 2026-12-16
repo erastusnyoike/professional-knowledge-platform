@@ -3,6 +3,9 @@ import { getCollection } from "astro:content";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 
 const articles = await getCollection("articles");
+const topics = await getCollection("topics");
+
+const sortedTopics = topics.sort((a, b) => a.data.name.localeCompare(b.data.name));
 
 const sortedArticles = articles.sort(
   (a, b) =>
@@ -30,6 +33,29 @@ const sortedArticles = articles.sort(
   </section>
 
   <section class="container knowledge-content">
+    <section class="topic-discovery" aria-labelledby="topics-heading">
+      <div class="section-intro">
+        <h2 id="topics-heading">Explore topics</h2>
+        <p>
+          Browse the core topics that organize the professional knowledge base.
+        </p>
+      </div>
+
+      <div class="topic-grid">
+        {
+          sortedTopics.map((topic) => (
+            <a
+              class="topic-card"
+              href={"/knowledge/topics/" + topic.data.slug + "/"}
+            >
+              <h3>{topic.data.name}</h3>
+              <p>{topic.data.description}</p>
+              <span>Explore topic →</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
     <div class="section-intro">
       <h2>Latest knowledge</h2>
       <p>
@@ -130,6 +156,48 @@ const sortedArticles = articles.sort(
     color: #64748b;
   }
 
+  .topic-discovery {
+    margin-bottom: 56px;
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .topic-card {
+    display: block;
+    padding: 22px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    text-decoration: none;
+  }
+
+  .topic-card:hover {
+    border-color: #cbd5e1;
+  }
+
+  .topic-card:focus {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .topic-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+  }
+
+  .topic-card p {
+    margin: 0 0 16px;
+    color: #475569;
+    line-height: 1.55;
+  }
+
+  .topic-card span {
+    font-weight: 700;
+  }
   .article-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -195,6 +263,10 @@ const sortedArticles = articles.sort(
   }
 
   @media (max-width: 760px) {
+    .topic-grid {
+      grid-template-columns: 1fr;
+    }
+
     .article-grid {
       grid-template-columns: 1fr;
     }
