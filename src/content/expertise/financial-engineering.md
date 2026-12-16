@@ -16,7 +16,9 @@ technologies:
   - "R"
   - "Excel"
   - "SQL"
-projects: []
+projects:
+  - "mt5-quantitative-trading-research"
+  - "financial-data-analytics"
 featured: true
 ---
 

@@ -344,6 +344,10 @@ function checkBidirectionalArrayRelationship(
       const rightItem = rightByKey.get(rightKey);
 
       if (!rightItem) {
+        fail(
+          `${leftCollection} "${leftItem.data[leftKeyField] ?? path.relative(root, leftItem.filePath)}" (${path.relative(root, leftItem.filePath)}) -> ${leftField}: ` +
+          `referenced value "${reference}" not found in ${rightCollection}.${rightKeyField}`
+        );
         continue;
       }
 
@@ -387,16 +391,16 @@ checkBidirectionalArrayRelationship(
   "slug",
   "technologies",
   "projects",
-  "slug",
+  "name",
 );
 
 checkBidirectionalArrayRelationship(
   "technologies",
   "projects",
-  "slug",
+  "name",
   "projects",
   "technologies",
-  "name",
+  "slug",
 );
 
 /*
@@ -411,7 +415,7 @@ checkBidirectionalArrayRelationship(
   "slug",
   "expertise",
   "projects",
-  "slug",
+  "title",
 );
 
 checkBidirectionalArrayRelationship(
@@ -420,7 +424,7 @@ checkBidirectionalArrayRelationship(
   "title",
   "projects",
   "expertise",
-  "title",
+  "slug",
 );
 
 /*

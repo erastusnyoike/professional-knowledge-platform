@@ -156,6 +156,15 @@ function validateRequiredFields(collection, data, filePath) {
   }
 }
 
+const sluggedCollections = new Set([
+  "articles",
+  "case-studies",
+  "expertise",
+  "projects",
+  "technologies",
+  "topics",
+]);
+
 const slugRegistry = new Map();
 
 for (const collection of collections) {
@@ -175,6 +184,37 @@ for (const collection of collections) {
     }
 
     validateRequiredFields(collection, data, filePath);
+
+    if (
+      sluggedCollections.has(collection) &&
+      data.slug !== undefined &&
+      data.slug !== null &&
+      data.slug !== ""
+    ) {
+      const slug = String(data.slug);
+      const fileId = path.basename(filePath, ".md");
+
+      if (!/^[a-z0-9-]+$/.test(slug)) {
+        fail(
+          `Invalid slug format in ${collection}: file "${fileId}.md" (${path.relative(root, filePath)}) has frontmatter.slug "${slug}" (expected lowercase kebab-case matching /^[a-z0-9-]+$/).`
+        );
+      }
+
+      if (fileId !== slug) {
+        fail(
+          `Filename/slug mismatch in ${collection}: file "${fileId}.md" (${path.relative(root, filePath)}) does not match frontmatter.slug "${slug}".`
+        );
+      }
+    }
+
+    if (
+      typeof data.seoTitle === "string" &&
+      /\|\s*professional knowledge platform/i.test(data.seoTitle)
+    ) {
+      fail(
+        `Duplicate brand suffix in seoTitle for ${collection} (${path.relative(root, filePath)}): "${data.seoTitle}" should not include "| Professional Knowledge Platform".`
+      );
+    }
 
     if (data.slug) {
       const key = String(data.slug).toLowerCase();

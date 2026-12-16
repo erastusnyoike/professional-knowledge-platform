@@ -2,7 +2,7 @@
 title: "What Is Quantitative Finance?"
 slug: "what-is-quantitative-finance"
 description: "An introduction to quantitative finance, its mathematical foundations, financial models, data, risk analysis, and practical applications."
-seoTitle: "What Is Quantitative Finance? | Professional Knowledge Platform"
+seoTitle: "What Is Quantitative Finance?"
 seoDescription: "Learn what quantitative finance is, how mathematics, statistics, programming, and financial data are combined, and where quantitative methods are applied."
 publishedDate: 2026-12-16
 category: "Quantitative Finance"

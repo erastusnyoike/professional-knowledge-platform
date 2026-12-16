@@ -2,7 +2,7 @@
 title: "Backtesting Financial Strategies"
 slug: "backtesting-financial-strategies"
 description: "An introduction to financial strategy backtesting, including historical simulation, performance measurement, risk analysis, and common sources of bias."
-seoTitle: "Backtesting Financial Strategies | Professional Knowledge Platform"
+seoTitle: "Backtesting Financial Strategies"
 seoDescription: "Learn how financial strategies are backtested using historical data, performance metrics, risk analysis, and controls for common research biases."
 publishedDate: 2026-12-16
 category: "Quantitative Finance"

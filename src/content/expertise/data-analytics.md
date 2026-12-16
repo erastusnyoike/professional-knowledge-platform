@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Data Analytics"
 slug: "data-analytics"
 summary: "Data preparation, statistical analysis, modelling, visualization, and decision-support workflows."
@@ -20,7 +20,9 @@ technologies:
   - "SAS"
   - "Power BI"
   - "Tableau"
-projects: []
+projects:
+  - "financial-data-analytics"
+  - "mt5-quantitative-trading-research"
 featured: true
 ---
 

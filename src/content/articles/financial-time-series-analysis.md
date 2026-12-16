@@ -2,7 +2,7 @@
 title: "Financial Time-Series Analysis"
 slug: "financial-time-series-analysis"
 description: "A practical introduction to analysing financial time series, including returns, trends, volatility, autocorrelation, and time-dependent data challenges."
-seoTitle: "Financial Time-Series Analysis | Professional Knowledge Platform"
+seoTitle: "Financial Time-Series Analysis"
 seoDescription: "Understand financial time-series analysis, returns, volatility, autocorrelation, trends, and the challenges of analysing market data over time."
 publishedDate: 2026-12-16
 category: "Financial Data Analysis"

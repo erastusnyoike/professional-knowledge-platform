@@ -2,7 +2,7 @@
 title: "What Is a Professional Knowledge Platform?"
 slug: "what-is-a-professional-knowledge-platform"
 description: "An introduction to professional knowledge platforms and how structured evidence connects expertise, projects, technologies, experience, and published knowledge."
-seoTitle: "What Is a Professional Knowledge Platform? | Professional Knowledge Platform"
+seoTitle: "What Is a Professional Knowledge Platform?"
 seoDescription: "Learn how a professional knowledge platform connects projects, expertise, technologies, experience, certifications, case studies, and articles into structured evidence."
 publishedDate: 2026-12-16
 category: "Professional Knowledge"

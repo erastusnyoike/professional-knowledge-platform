@@ -2,7 +2,7 @@
 title: "What Is Financial Data Analytics?"
 slug: "what-is-financial-data-analytics"
 description: "An introduction to financial data analytics and how data preparation, statistical analysis, visualization, and modelling support financial decisions."
-seoTitle: "What Is Financial Data Analytics? | Professional Knowledge Platform"
+seoTitle: "What Is Financial Data Analytics?"
 seoDescription: "Learn what financial data analytics is and how data preparation, statistics, visualization, and modelling support financial analysis and decisions."
 publishedDate: 2026-12-16
 category: "Financial Data Analysis"

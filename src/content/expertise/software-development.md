@@ -19,7 +19,9 @@ technologies:
   - "Android"
   - "Kotlin"
   - "Gradle"
-projects: []
+projects:
+  - "bizbooks"
+  - "professional-knowledge-platform"
 featured: true
 ---
 
