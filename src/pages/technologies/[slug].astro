@@ -129,6 +129,13 @@ const technologyBreadcrumbs = breadcrumbList([
   title={technology.data.name}
   description={technology.data.description}
 >
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/technologies/">Technologies</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{technology.data.name}</span>
+  </nav>
   <article class="technology-page">
     <div class="container">
       <header class="technology-header">

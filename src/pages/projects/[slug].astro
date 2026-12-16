@@ -125,6 +125,13 @@ const projectBreadcrumbs = breadcrumbList([
   title={project.data.title}
   description={project.data.summary}
 >
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/projects/">Projects</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{project.data.title}</span>
+  </nav>
   <article class="project-page">
     <div class="container">
       <header class="project-header">

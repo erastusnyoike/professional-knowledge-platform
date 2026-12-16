@@ -124,6 +124,13 @@ const expertiseBreadcrumbs = breadcrumbList([
   title={expertise.data.title}
   description={expertise.data.summary}
 >
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/expertise/">Expertise</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{expertise.data.title}</span>
+  </nav>
   <article class="expertise-page">
     <div class="container">
       <header class="expertise-header">

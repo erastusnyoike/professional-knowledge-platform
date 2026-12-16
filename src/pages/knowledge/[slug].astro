@@ -23,6 +23,11 @@ export async function getStaticPaths() {
 const articles = await getCollection("articles");
 const technologies = await getCollection("technologies");
 const { article } = Astro.props;
+const topics = await getCollection("topics");
+
+const topicByName = new Map(
+  topics.map((topic) => [topic.data.name.toLowerCase(), topic.data.slug])
+);
 
 const technologyByName = new Map(
   technologies.map((technology) => [
@@ -272,9 +277,23 @@ const articleBreadcrumbs = breadcrumbList([
               <h2>Topics</h2>
 
               <ul>
-                {article.data.topics.map((topic) => (
-                  <li>{topic}</li>
-                ))}
+                {article.data.topics.map((topic) => {
+                  const topicSlug = topicByName.get(topic.toLowerCase());
+
+                  return (
+                    <li>
+                      {
+                        topicSlug ? (
+                          <a href={"/knowledge/topics/" + topicSlug + "/"}>
+                            {topic}
+                          </a>
+                        ) : (
+                          topic
+                        )
+                      }
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           )
