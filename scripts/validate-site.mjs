@@ -154,7 +154,11 @@ for (const htmlFile of htmlFiles) {
       href.startsWith("//") ||
       href.startsWith("mailto:") ||
       href.startsWith("tel:") ||
-      href.startsWith("javascript:")
+      href.startsWith("javascript:") ||
+      href.startsWith("/_astro/") ||
+      href.startsWith("/favicon") ||
+      href.startsWith("/robots.txt") ||
+      href.startsWith("/sitemap")
     ) {
       continue;
     }
