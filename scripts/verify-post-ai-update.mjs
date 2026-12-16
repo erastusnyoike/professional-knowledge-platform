@@ -56,7 +56,20 @@ function run(command, args) {
       windowsHide: false,
     });
     return true;
-  } catch {
+  } catch (error) {
+    const exitCode = error?.status ?? "unknown";
+    const signal = error?.signal ? ` signal=${error.signal}` : "";
+    console.error(
+      `Nested command failed: ${command} ${args.join(" ")} (exit code: ${exitCode}${signal})`,
+    );
+    if (error?.stderr) {
+      const stderr = Buffer.isBuffer(error.stderr)
+        ? error.stderr.toString("utf8").trim()
+        : String(error.stderr).trim();
+      if (stderr) {
+        console.error(stderr);
+      }
+    }
     return false;
   }
 }
