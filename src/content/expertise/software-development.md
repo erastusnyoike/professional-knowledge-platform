@@ -9,6 +9,11 @@ skills:
   - "Application Testing"
   - "Deployment Preparation"
 technologies:
+  - "MQL5"
+  - "Cloudflare"
+  - "GitHub"
+  - "TypeScript"
+  - "Astro"
   - "JavaScript"
   - "Git"
   - "Android"

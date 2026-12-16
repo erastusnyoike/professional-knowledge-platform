@@ -26,8 +26,10 @@ expertise:
   - "Data Analytics"
 relatedProjects:
   - "bizbooks"
+  - "financial-data-analytics"
 relatedCaseStudies:
   - "bizbooks"
+  - "financial-data-analytics"
 author: "Professional Knowledge Platform"
 readingTime: "8 min"
 featured: true

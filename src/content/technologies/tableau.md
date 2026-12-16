@@ -3,7 +3,8 @@ name: "Tableau"
 slug: "tableau"
 category: "Business Intelligence"
 description: "Tableau is used for interactive data visualization, analytical reporting, dashboards, and business intelligence."
-projects: []
+projects:
+  - "financial-data-analytics"
 expertise:
   - "Data Analytics"
 ---

@@ -27,8 +27,12 @@ expertise:
   - "Data Analytics"
 relatedProjects:
   - "bizbooks"
+  - "mt5-quantitative-trading-research"
+  - "financial-data-analytics"
 relatedCaseStudies:
   - "bizbooks"
+  - "mt5-quantitative-trading-research"
+  - "financial-data-analytics"
 author: "Professional Knowledge Platform"
 readingTime: "7 min"
 featured: true

@@ -10,6 +10,8 @@ skills:
   - "Statistical Modelling"
   - "Financial Mathematics"
 technologies:
+  - "MQL5"
+  - "MetaTrader 5"
   - "Python"
   - "R"
   - "Excel"

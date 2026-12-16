@@ -11,6 +11,7 @@ skills:
   - "Predictive Modelling"
   - "Reporting"
 technologies:
+  - "MetaTrader 5"
   - "Python"
   - "R"
   - "Excel"
