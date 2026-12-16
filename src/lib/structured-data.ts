@@ -1,6 +1,6 @@
 import { siteConfig } from "../config";
 
-const SITE_ORIGIN = siteConfig.origin;
+const SITE_ORIGIN = siteConfig.origin.replace(/\/+$/, "");
 
 export type StructuredData = Record<string, unknown>;
 
@@ -185,6 +185,10 @@ export function article(
   dateModified?: string,
 ): StructuredData {
   const id = entityId(path, "article");
+  const resolvedAuthor =
+    !authorName || /erastus|nyoike/i.test(authorName)
+      ? siteConfig.name
+      : authorName;
 
   return {
     "@context": "https://schema.org",
@@ -196,11 +200,15 @@ export function article(
     ...(dateModified ? { dateModified } : {}),
     author: {
       "@type": "Organization",
-      name: authorName,
+      ...(resolvedAuthor === siteConfig.name
+        ? { "@id": entityId("/", "organization") }
+        : {}),
+      name: resolvedAuthor,
     },
     publisher: {
       "@type": "Organization",
-      name: "Professional Knowledge Platform",
+      "@id": entityId("/", "organization"),
+      name: siteConfig.name,
     },
     mainEntityOfPage: {
       "@type": "WebPage",

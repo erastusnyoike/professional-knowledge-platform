@@ -26,7 +26,7 @@ relatedProjects:
   - "mt5-quantitative-trading-research"
 relatedCaseStudies:
   - "mt5-quantitative-trading-research"
-author: "Erastus Nyoike"
+author: "Professional Knowledge Platform"
 readingTime: "8"
 featured: false
 ---

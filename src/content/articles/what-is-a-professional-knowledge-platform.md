@@ -27,7 +27,7 @@ relatedProjects:
   - "professional-knowledge-platform"
 relatedCaseStudies:
   - "professional-knowledge-platform"
-author: "Erastus Nyoike"
+author: "Professional Knowledge Platform"
 readingTime: "7"
 featured: true
 ---

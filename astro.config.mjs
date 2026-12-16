@@ -1,8 +1,9 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import { siteConfig } from "./src/config.ts";
 
 export default defineConfig({
-  site: "https://professional-knowledge-platform.actuarynyoike.workers.dev",
+  site: siteConfig.origin,
   integrations: [sitemap()],
   server: {
     host: "0.0.0.0",

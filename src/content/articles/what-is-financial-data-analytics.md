@@ -31,7 +31,7 @@ relatedProjects:
   - "financial-data-analytics"
 relatedCaseStudies:
   - "financial-data-analytics"
-author: "Erastus Nyoike"
+author: "Professional Knowledge Platform"
 readingTime: "7"
 featured: true
 ---
