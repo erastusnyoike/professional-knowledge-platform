@@ -84,6 +84,8 @@ const requiredScripts = [
   "scripts/validate-relationships.mjs",
   "scripts/validate-site.mjs",
   "scripts/validate-ai-proposal.mjs",
+  "scripts/validate-ai-proposal-diff.mjs",
+  "scripts/validate-ci-proposals.mjs",
   "scripts/test-ai-proposal-validator.mjs",
 ];
 
@@ -138,6 +140,18 @@ if (packageJson) {
     pass("AI proposal validator script is registered.");
   } else {
     fail("AI proposal validator script is missing.");
+  }
+
+  if (packageJson.scripts?.["validate:proposal-diff"]) {
+    pass("AI proposal diff reconciliation script is registered.");
+  } else {
+    fail("AI proposal diff reconciliation script is missing.");
+  }
+
+  if (packageJson.scripts?.["validate:ci-proposals"]) {
+    pass("AI CI proposal gate script is registered.");
+  } else {
+    fail("AI CI proposal gate script is missing.");
   }
 
   if (packageJson.scripts?.["test:proposal-validator"]) {

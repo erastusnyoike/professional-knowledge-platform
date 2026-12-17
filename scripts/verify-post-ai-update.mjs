@@ -18,6 +18,7 @@ const expectedRoutes = [
   "/knowledge/",
   "/knowledge/topics/",
   "/search-index.json",
+  "/llms.txt",
 ];
 const requiredSecurityHeaders = [
   "strict-transport-security",
@@ -392,9 +393,49 @@ if (productionHtml.size === localHtmlFiles.length) {
 
 section("5. PRODUCTION REQUIRED ROUTES");
 
-for (const route of expectedRoutes.filter((value) => value !== "/search-index.json")) {
+for (const route of expectedRoutes.filter(
+  (value) => value !== "/search-index.json" && value !== "/llms.txt",
+)) {
   if (!productionHtml.has(route)) {
     fail(`Required production route missing from verification: ${route}`);
+  }
+}
+
+const llmsResult = await fetchProduction("/llms.txt");
+
+if (!llmsResult) {
+  fail("Production /llms.txt could not be fetched.");
+} else if (llmsResult.response.status !== 200) {
+  fail(`/llms.txt: HTTP ${llmsResult.response.status}`);
+} else {
+  const llmsContentType = (
+    llmsResult.response.headers.get("content-type") || ""
+  ).toLowerCase();
+  const llmsText = await llmsResult.response.text();
+
+  if (!llmsText.trim()) {
+    fail("/llms.txt response is empty.");
+  } else if (!llmsContentType.includes("text/plain")) {
+    fail(`/llms.txt returned unexpected content-type: ${llmsContentType}`);
+  } else if (!llmsText.includes("# Professional Knowledge Platform")) {
+    fail("/llms.txt is missing expected platform heading.");
+  } else if (!llmsText.includes(`Canonical origin: ${productionOrigin}`)) {
+    fail("/llms.txt is missing canonical origin declaration.");
+  } else if (
+    !llmsText.includes(`${productionOrigin}/search-index.json`) ||
+    !llmsText.includes(`${productionOrigin}/sitemap-index.xml`) ||
+    !llmsText.includes(`${productionOrigin}/robots.txt`)
+  ) {
+    fail("/llms.txt is missing required machine-readable endpoint links.");
+  } else if (
+    llmsText.includes(`${productionOrigin}${productionOrigin}`) ||
+    /https?:\/\/[^\s)\]]*https?:\/\//i.test(llmsText)
+  ) {
+    fail("/llms.txt contains a duplicated origin URL.");
+  } else {
+    pass(
+      `/llms.txt: HTTP 200 (${llmsText.length} chars, platform identity and discovery links verified).`,
+    );
   }
 }
 

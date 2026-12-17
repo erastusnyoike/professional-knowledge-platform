@@ -17,7 +17,7 @@ It is **not** a personal portfolio, résumé website, personal homepage, or pers
 - **Search Index & UI:** `src/pages/search-index.json.ts` and `src/pages/search/index.astro`
 - **Deployment Target:** Cloudflare Workers static assets (`wrangler.jsonc`, `public/_headers`, `src/pages/robots.txt.ts`, `src/pages/llms.txt.ts`)
 - **CI Validation:** `.github/workflows/validate.yml`
-- **AI Governance:** `docs/ai-change-proposal-contract.md`, `schemas/ai-change-proposal.schema.json`, `scripts/validate-ai-proposal.mjs`, `scripts/test-ai-proposal-validator.mjs`
+- **AI Governance:** `docs/ai-change-proposal-contract.md`, `schemas/ai-change-proposal.schema.json`, `scripts/validate-ai-proposal.mjs`, `scripts/validate-ai-proposal-diff.mjs`, `scripts/validate-ci-proposals.mjs`, `scripts/test-ai-proposal-validator.mjs`
 
 ---
 
@@ -110,17 +110,17 @@ When updating any of the following pairs, update **both** sides so the knowledge
 
 All AI-initiated content updates must follow `docs/ai-change-proposal-contract.md` and conform to `schemas/ai-change-proposal.schema.json`.
 
-1. **Branching:** Work on a short-lived branch using the `ai/*` namespace (for example, `ai/articles-credit-risk-modelling`). **Never commit or push directly to `main`.**
-2. **Authoritative Targets Only:** Only edit Markdown files under writable `src/content/` collections (and an AI Change Proposal JSON record when requested).
+1. **Branching & When Proposals Are Required:** Work on a short-lived branch using the `ai/*` namespace (for example, `ai/articles-credit-risk-modelling`). **Never commit or push directly to `main`.** Every `ai/*` branch requires a matching validated proposal JSON file under `proposals/*.json`; ordinary human branches (`main`, `fix/*`, `docs/*`) do not unless submitting a proposal.
+2. **Authoritative Targets Only:** Only edit Markdown files under writable `src/content/` collections and the branch's proposal record under `proposals/*.json`.
 3. **Prohibited Files & Targets:**
    - Never directly modify `dist/`, generated HTML, `dist/search-index.json`, or generated `sitemap-*.xml` files.
    - Never modify production deployment files (`wrangler.jsonc`, `public/_headers`) during content updates.
-4. **Proposal Record State:**
-   - Set `branch_name` matching `^ai/.+`.
+   - `scripts/validate-ai-proposal-diff.mjs` reconciles the proposal against the Git diff to reject restricted collections (`experience`, `certifications`), prohibited targets, slug/collection mismatches, and unrelated files.
+4. **Proposal Record State & Human Approval Boundary:**
+   - Set `branch_name` matching the active `ai/*` branch (`^ai/.+`).
    - Record accurate `relationship_changes` (`field`, `operation`, `value`) and `diff_summary`.
-   - Leave `human_approval.status` as `"pending"` (with `reviewer: null`, `timestamp: null`).
-   - Leave `merge_commit` as `null` until human approval and merge.
-5. **Pull Request Gate:** Open a Pull Request from the `ai/*` branch. Automated merging is prohibited; human approval is mandatory before merge and Cloudflare deployment.
+   - Leave `human_approval.status` as `"pending"` (with `reviewer: null`, `timestamp: null`) and `merge_commit` as `null`. CI (`scripts/validate-ci-proposals.mjs`) rejects AI self-approval on unmerged `ai/*` branches; human approval is exclusively a GitHub Pull Request review action.
+5. **Pull Request Gate:** Open a Pull Request from the `ai/*` branch. CI (`.github/workflows/validate.yml`) runs `npm run validate`, `npm run test:proposal-validator`, and `npm run validate:ci-proposals`. Automated merging is prohibited; human approval is mandatory before merge and Cloudflare deployment.
 
 ---
 
@@ -133,8 +133,11 @@ Use only the scripts defined in `package.json` and the existing Node validation 
 - `npm run validate:site` (`node scripts/validate-site.mjs`): Runs the production Astro build and verifies `dist/` HTML output, `sitemap-index.xml`, `sitemap-0.xml`, `llms.txt`, required routes, and internal link integrity.
 - `npm run validate`: Runs `validate:content`, `validate:relationships`, and `validate:site` sequentially.
 - `npm run validate:proposal -- <proposal.json>` (`node scripts/validate-ai-proposal.mjs <proposal.json>`): Validates an AI Change Proposal JSON file against schema and contract rules.
-- `npm run test:proposal-validator` (`node scripts/test-ai-proposal-validator.mjs`): Runs the automated AI Change Proposal validator test suite.
+- `npm run validate:proposal-diff -- <proposal.json>` (`node scripts/validate-ai-proposal-diff.mjs <proposal.json>`): Reconciles a proposal JSON against the actual Git diff (`--base`/`--head` or working tree).
+- `npm run validate:ci-proposals` (`node scripts/validate-ci-proposals.mjs`): Enforces `ai/*` branch proposal requirements, branch parity, approval boundaries, and Git diff reconciliation in CI.
+- `npm run test:proposal-validator` (`node scripts/test-ai-proposal-validator.mjs`): Runs the automated AI Change Proposal, diff reconciliation, and CI governance test suite.
 - `npm run verify` (`node scripts/verify-site.mjs`): Runs the master verification suite across all validation stages, artifacts, search index, and AI proposal validator tests.
+- `npm run verify:post-update` (`node scripts/verify-post-ai-update.mjs`): Verifies synchronized Git `main`, local `verify`, live production routes, `/llms.txt`, `/search-index.json`, SEO/JSON-LD, and security headers.
 - `npm run build` (`astro build`): Builds the static production site into `dist/`.
 - `npm run dev` / `npm run preview`: Runs Astro's local dev or preview server.
 

@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -38,19 +40,11 @@ jobs:
       - name: Validate content, relationships, and site
         run: npm run validate
 
-      - name: Test AI Change Proposal validator
+      - name: Test AI Change Proposal validator and reconciliation suite
         run: npm run test:proposal-validator
 
-      - name: Validate submitted AI Change Proposals (if present)
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          shopt -s nullglob
-          for proposal in proposals/*.json; do
-            echo "Validating $proposal"
-            npm run validate:proposal -- "$proposal"
-          done
+      - name: Enforce AI Change Proposal workflow and Git diff reconciliation
+        run: npm run validate:ci-proposals
 
       - name: Build production site
         run: npm run build
