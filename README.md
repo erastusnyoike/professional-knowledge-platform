@@ -51,7 +51,7 @@ Controlled content maintenance is governed by the **AI Change Proposal Contract*
 4. Open a Pull Request with `human_approval.status` set to `"pending"` and `merge_commit` set to `null` (human approval happens via GitHub PR review, not self-approval in JSON).
 5. Merge to `main` and deploy via Cloudflare Workers Builds only after CI passes and a human reviewer approves, then verify with `npm run verify:post-update`.
 
-For full AI agent rules and constraints, see [`AGENTS.md`](./AGENTS.md).
+For full AI agent rules and constraints, see [`AGENTS.md`](./AGENTS.md). For deployment, rollback, runtime, lockfile, and incident-recovery procedures, see [`docs/operations-runbook.md`](./docs/operations-runbook.md).
 
 ---
 
@@ -73,7 +73,7 @@ All scripts defined in `package.json`:
 | `npm run validate:proposal -- <proposal.json>` | Validate an AI Change Proposal JSON document against contract and schema rules |
 | `npm run validate:proposal-diff -- <proposal.json>` | Reconcile a proposal JSON document against the actual Git diff |
 | `npm run validate:ci-proposals` | Enforce `ai/*` branch proposal requirements, branch parity, and diff reconciliation |
-| `npm run test:proposal-validator` | Run automated fixture tests for schema, diff reconciliation, and CI governance |
+| `npm run test:proposal-validator` | Run automated fixture tests for schema, diff reconciliation, and CI governance (compatibility alias: `npm run test:ai-proposal`) |
 | `npm run verify` | Run master verification across content, relationships, site build, artifacts, search index, and AI proposal contract |
-| `npm run verify:post-update` | Run post-deployment verification against local and production endpoints including `/llms.txt` (`scripts/verify-post-ai-update.mjs`) |
+| `npm run verify:post-update` | Run post-deployment verification against local and production endpoints including `/llms.txt`, `/robots.txt`, and sitemaps (`scripts/verify-post-ai-update.mjs`) |
 

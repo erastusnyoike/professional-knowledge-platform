@@ -30,24 +30,18 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 26
+          node-version-file: .node-version
           cache: npm
           cache-dependency-path: package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Validate content, relationships, and site
-        run: npm run validate
-
-      - name: Test AI Change Proposal validator and reconciliation suite
-        run: npm run test:proposal-validator
+      - name: Run master verification (content, relationships, site build, artifacts, search index, AI contract tests)
+        run: npm run verify
 
       - name: Enforce AI Change Proposal workflow and Git diff reconciliation
         run: npm run validate:ci-proposals
-
-      - name: Build production site
-        run: npm run build
 
       - name: Verify generated artifacts
         shell: bash
@@ -59,6 +53,7 @@ jobs:
           test -f dist/robots.txt
           test -f dist/llms.txt
           test -f dist/sitemap-index.xml
+          test -f dist/sitemap-0.xml
           test -f dist/search-index.json
 
           html_count="$(find dist -type f -name '*.html' | wc -l)"
